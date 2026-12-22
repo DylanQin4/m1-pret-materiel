@@ -35,7 +35,7 @@ Une ligne par étape, remplie pendant le travail.
 | 20:45 | 1 | Squelette `liste.html` complete (8 trous), 4 equipements saisis, validation avec le validateur W3C en local | Choisir parmi les alternatives au validateur W3C (indispo temporairement depuis le 19), validator.nu aussi indispo (meme moteur) | Validateur officiel W3C (Nu Html Checker) en local : `npx vnu-jar seance-01/liste.html` |
 | 21:28 | 2 | Page `formulaire.html` : 6 champs (emprunteur, e-mail, equipement, date de sortie, retour prevu, remarques), `label` lie a chaque champ avec `for` et `id`, `required` sur 4 champs, bouton d'envoi | | |
 | 21:52 | 3 | Bootstrap 6 (alpha 2) ajoute par CDN dans `liste.html` et `formulaire.html`, barre de navigation avec menu mobile, tableau avec badges de couleur pour l'etat, formulaire mis en forme, 2 dates cote a cote avec la grille | Recherche des classes a utiliser dans la doc de Bootstrap | Chercher par composant dans la doc (navbar, table, badge, forms), copier l'exemple puis l'adapter |
-| | 4 | | | |
+| | 4 | Tableau de `liste.html` mis dans une `div` avec `table-responsive` pour eviter le debordement sur mobile, 3 captures d'ecran ajoutees dans `journal/seance-01/captures/` | | |
 | | 5 | | | |
 | | 6 | | | |
 
@@ -51,7 +51,7 @@ Une ligne par étape, remplie pendant le travail.
 
 **Partie 4 : à quelle largeur la navigation se replie-t-elle ? Quelle classe commande ce seuil ?**
 
-> Réponse :
+> Réponse : La navigation se replie quand l'ecran fait moins de 768 px. C'est la classe `md:navbar-expand` qui commande ce seuil.
 
 ---
 
