@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Numéro ETU** | |
-| **Nom et prénom** | |
-| **Date** | |
-| **Durée réelle** | |
-| **Dépôt public** | |
+| **Numéro ETU** | ETU001792 |
+| **Nom et prénom** | Qin Dylan |
+| **Date** | 22/12/2026 |
+| **Durée réelle** |  |
+| **Dépôt public** | https://github.com/DylanQin4/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md` |
 | **Dernier commit** | |
 
@@ -18,11 +18,11 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Structure d'une page HTML | ☐ | ☐ | ☐ | ☐ |
-| Formulaire HTML | ☐ | ☐ | ☐ | ☐ |
-| CSS (sélecteurs, boîte, priorité) | ☐ | ☐ | ☐ | ☐ |
-| Grille Bootstrap | ☐ | ☐ | ☐ | ☐ |
-| Tests responsive | ☐ | ☐ | ☐ | ☐ |
+| Structure d'une page HTML | ☐ | ☐ | ☐ | ☒ |
+| Formulaire HTML | ☐ | ☐ | 1 | ☐ |
+| CSS (sélecteurs, boîte, priorité) | ☐ | ☐ | ☐ | ☒ |
+| Grille Bootstrap | ☐ | ☒ | ☐ | ☐ |
+| Tests responsive | ☐ | ☐ | ☒ | ☐ |
 
 ---
 
@@ -32,7 +32,7 @@ Une ligne par étape, remplie pendant le travail.
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| | 1 | | | |
+| 20:45 | 1 | Squelette `liste.html` complete (8 trous), 4 equipements saisis, validation avec le validateur W3C en local | Choisir parmi les alternatives au validateur W3C (indispo temporairement depuis le 19), validator.nu aussi indispo (meme moteur) | Validateur officiel W3C (Nu Html Checker) en local : `npx vnu-jar seance-01/liste.html` |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
@@ -43,7 +43,7 @@ Une ligne par étape, remplie pendant le travail.
 
 **Partie 1 : à quoi sert `meta viewport` ? Pourquoi séparer `thead` et `tbody` ?**
 
-> Réponse :
+> Réponse : La valeur viewport pour l'attribut name d'un element meta sert indiquer au navigateur mobile quelle largeur utiliser pour afficher la page. Pour bien distinguer et mieux cibler les en-tetes et les données.
 
 **Partie 2 : quelle différence entre `id` et `name` ? Laquelle servira à PHP ?**
 
@@ -61,23 +61,17 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt** (durée, résultat) :
-- **Prompt envoyé** :
-- **Réponse retenue** (résumé) :
-- **Réponse rejetée ou modifiée**, avec la raison :
-- **Vérification effectuée** (documentation, test dans le navigateur, validateur) :
+- **Partie / niveau** : partie 1, validation HTML
+- **Essai seul avant le prompt** (durée, résultat) : W3C indispo, essai de codeshack.io (passe) et de validator.nu (indispo)
+- **Prompt envoyé** : « Quelle est la moteur de validation html qu'utliser W3C? et comment l'utiliser en local sur ubuntu»
+- **Réponse retenue** (résumé) : codeshack pas l'outil de reference (moteur inconnu), utiliser le moteur officiel W3C (Nu Html Checker) en local `npx vnu-jar`
+- **Réponse rejetée ou modifiée**, avec la raison : aucune
+- **Vérification effectuée** (documentation, test dans le navigateur, validateur) : `npx vnu-jar seance-01/liste.html` lance, `index.html` sans erreur
 - **Apprentissage** (une phrase, avec vos mots) :
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt** :
-- **Prompt envoyé** :
-- **Réponse retenue** :
-- **Réponse rejetée ou modifiée** :
-- **Vérification effectuée** :
-- **Apprentissage** :
+aucun
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -87,7 +81,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 | Symptôme ou message | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
+| Validateur : erreur sur `<meta charset="utf8">` | Ecrit `utf8` au lieu de `utf-8` (il faut le tiret) | `<meta charset="utf-8">` | Bien ecrire `utf-8` avec le tiret, valider la page apres chaque changement |
 
 ---
 
