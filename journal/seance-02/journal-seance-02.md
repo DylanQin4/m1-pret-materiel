@@ -31,7 +31,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| | 1 | | | |
+| 22:58 | 1 | J'ai rempli les trous dans les 3 fichiers | Je ne savais pas comment trouver les infos dont j'avais besoin dans la documentation de PHP | J'ai demande a une IA de m'apprendre a chercher |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
@@ -44,6 +44,11 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 **Partie 1 : quelle différence de comportement entre `php init.php` lancé une première fois et une seconde fois ? Quel rôle joue `PDO::ERRMODE_EXCEPTION` ? Pourquoi le fichier `.sqlite` n'est-il pas versionné ?**
 
 > Réponse :
+> La premiere fois, le script cree le dossier `data/`, la base, les tables et les donnees de depart. La seconde fois, il supprime les tables et les recree : la base est remise a zero et les donnees ajoutees entre-temps sont perdues.
+
+> `PDO::ERRMODE_EXCEPTION` fait lancer une exception a PDO des qu'une requete SQL echoue. L'erreur est donc visible tout de suite et on peut la gerer avec `try/catch`.
+
+> Le fichier `.sqlite` n'est pas versionne car on peut le recreer avec `php init.php`. De plus, c'est un fichier binaire qui change souvent et peut contenir des donnees personnelles. On versionne plutot `schema.sql` et `init.php`.
 
 **Partie 2 : quelle différence entre `<?= ... ?>` et `<?php echo ... ?>` ? Pourquoi `(int)` devant `$eq['id']` ?**
 
@@ -102,13 +107,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt** (durée, résultat) :
-- **Prompt envoyé** :
-- **Réponse retenue** (résumé) :
-- **Réponse rejetée ou modifiée**, avec la raison :
-- **Vérification effectuée** (documentation PHP, test dans le navigateur, relecture du code) :
-- **Apprentissage** (une phrase, avec vos mots) :
+- **Partie / niveau** : Partie 1
+- **Essai seul avant le prompt** (durée, résultat) : `php init.php` lance avec des trous pas encore remplis, erreur PDO
+- **Prompt envoyé** : j'ai colle le message d'erreur, sans question : `PHP Fatal error: Uncaught PDOException: could not find driver`
+- **Réponse retenue** (résumé) : PHP etait bien installe, l'erreur venait du trou `___` a la place du nom du driver. Il faut mettre `sqlite:`.
+- **Réponse rejetée ou modifiée**, avec la raison : aucune
+- **Vérification effectuée** (documentation PHP, test dans le navigateur, relecture du code) : `php init.php` relance, le fichier `data/pret.sqlite` est cree
+- **Apprentissage** (une phrase, avec vos mots) : j'ai appris a lire la documentation et executer du sql avec pdo
 
 ### Échange n° 2
 
@@ -130,7 +135,7 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
+| `PHP Fatal error:  Uncaught PDOException: could not find driver` | Trou `___` pas rempli | `new PDO('sqlite:' . DB_FILE)` | Remplir tous les trous manquants avant de lancer (`php init.php`), verifier les drivers installes avec `php -m` |
 
 ---
 
