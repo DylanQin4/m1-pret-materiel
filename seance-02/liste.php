@@ -1,3 +1,16 @@
+<?php
+require __DIR__ . '/inc/db.php';
+
+$pdo = connecter();
+$equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
+
+$couleurs = [
+    'Disponible' => 'theme-success',
+    'Prêté'      => 'theme-warning',
+    'En panne'   => 'theme-danger',
+];
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -40,22 +53,23 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>VP-001</td><td>Vidéo projecteur</td><td><span class="badge theme-success">Disponible</span></td>
-                        <td><a class="btn btn-sm btn-outline theme-primary" href="detail.php">Voir</a></td>
-                    </tr>
-                    <tr>
-                        <td>VP-002</td><td>Analyseurs de sang</td><td><span class="badge theme-success">Disponible</span></td>
-                        <td><a class="btn btn-sm btn-outline theme-primary" href="detail.php">Voir</a></td>
-                    </tr>
-                    <tr>
-                        <td>VP-003</td><td>Microscopes</td><td><span class="badge theme-danger">En panne</span></td>
-                        <td><a class="btn btn-sm btn-outline theme-primary" href="detail.php">Voir</a></td>
-                    </tr>
-                    <tr>
-                        <td>VP-004</td><td>Appareils de culture cellulaire</td><td><span class="badge theme-warning">Prêté</span></td>
-                        <td><a class="btn btn-sm btn-outline theme-primary" href="detail.php">Voir</a></td>
-                    </tr>
+                    <?php if (empty($equipements)): ?>
+                        <tr>
+                            <td colspan="4" class="text-center">Aucun equipement</td>
+                        </tr>
+                    <?php else: ?>
+                        <?php foreach ($equipements as $ep): ?>
+                            <tr>
+                                <td><?= e($ep['reference']) ?></td>
+                                <td><?= e($ep['designation']) ?></td>
+                                <td>
+                                    <span class="badge <?= $couleurs[$eq['etat']] ?? 'theme-secondary' ?>">
+                                    <?= e($ep['etat']) ?>
+                                </td>
+                                <td><a class="btn btn-sm btn-outline theme-primary" href="detail.php?id=<?= (int) $eq['id'] ?>">Voir</a></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>

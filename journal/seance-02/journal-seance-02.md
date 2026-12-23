@@ -52,7 +52,9 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 **Partie 2 : quelle différence entre `<?= ... ?>` et `<?php echo ... ?>` ? Pourquoi `(int)` devant `$eq['id']` ?**
 
-> Réponse :
+> Réponse : Il n'y a aucune difference de resultat : <?= ... ?> est le raccourci de <?php echo ... ?>. On utilise <?= ?> pour afficher une valeur dans du HTML, car c'est plus court et plus lisible. <?php ?> sert pour le reste du code (if, foreach, etc.). Aucun des deux n'echappe le texte, donc il faut ajouter e().
+
+> Pour convertir la valeur de l'id en nombre entier. On est ainsi sur que seul un nombre est ecrit dans l'URL
 
 **Partie 3 : que se passe-t-il à l'actualisation (F5) après un enregistrement ? Le résultat serait-il le même sans redirection ?**
 
