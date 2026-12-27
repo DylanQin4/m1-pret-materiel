@@ -94,7 +94,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $stmt_etat->execute([$equipement]);
 
             $pdo->commit();
-            header('Location: liste.php');
+            header('Location: detail.php?id=' . $equipement);
             exit;
         } catch (\Throwable $th) {
             if ($pdo->inTransaction()) {
