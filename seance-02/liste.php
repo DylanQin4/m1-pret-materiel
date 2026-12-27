@@ -2,7 +2,12 @@
 require __DIR__ . '/inc/db.php';
 
 $pdo = connecter();
-$equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
+
+$search = $_GET['q'] ?? '';
+
+$stmt = $pdo->prepare('SELECT * FROM equipements WHERE designation LIKE ? ORDER BY reference');
+$stmt->execute(['%' . $search . '%']);
+$equipements = $stmt->fetchAll();
 
 $couleurs = [
     'Disponible' => 'theme-success',
@@ -19,6 +24,15 @@ $activePage = "liste.php";
 
     <main class="container my-4">
         <h1 class="mb-4">Équipements</h1>
+
+        <form method="get" action="liste.php" class="mb-4">
+            <label for="q" class="form-label">Rechercher un équipement</label>
+            <div class="input-group">
+                <input type="search" id="q" name="q" class="form-control" value="<?= e($search) ?>">
+                <button type="submit" class="btn btn-outline theme-primary">Rechercher</button>
+            </div>
+        </form>
+
         <div class="table-responsive">
             <table class="table table-striped table-hover">
                 <thead>
@@ -28,9 +42,9 @@ $activePage = "liste.php";
                 </thead>
                 <tbody>
                     <?php if (empty($equipements)): ?>
-                        <tr>
-                            <td colspan="4" class="text-center">Aucun equipement</td>
-                        </tr>
+                        <td colspan="4" class="text-center">
+                            <?= $search === '' ? 'Aucun équipement' : 'Aucun résultat pour « ' . e($search) . ' »' ?>
+                        </td>
                     <?php else: ?>
                         <?php foreach ($equipements as $eq): ?>
                             <tr>

@@ -90,11 +90,11 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 ### Expérience A : injection SQL
 
-- **Requête avec concaténation** (copiez la ligne de code) :
-- **Recherche normale** (valeur saisie et résultat) :
-- **Recherche `' OR '1'='1`** : requête obtenue, résultat affiché, explication :
-- **Correction appliquée** (copiez la ligne de code) :
-- **Résultat après correction** :
+- **Requête avec concaténation** (copiez la ligne de code) : $equipements = $pdo->query("SELECT * FROM equipements WHERE designation LIKE '%" . $search . "%' ORDER BY reference")->fetchAll();
+- **Recherche normale** (valeur saisie et résultat) : valeur saisie: 4, et le resultat affiche l'equipement RP-003 	Raspberry Pi 4
+- **Recherche `' OR '1'='1`** : requete obtenue, resultat affiche, explication : SELECT * FROM equipements WHERE designation LIKE '%' OR '1'='1%' ORDER BY reference, resultat: tous les equipements, explication: le ' ferme le texte, donc la suite devient du SQL. Tout s'affiche a cause de LIKE '%', qui accepte toutes les designations.
+- **Correction appliquée** (copiez la ligne de code) : $stmt = $pdo->prepare('SELECT * FROM equipements WHERE designation LIKE ? ORDER BY reference');
+- **Résultat après correction** : Apres correction, l'injection ne fonctionne plus : ce que tape le visiteur est cherche comme du simple texte. La recherche `' OR '1'='1` ne renvoie plus aucun equipement.
 
 ### Expérience B : faille XSS
 
