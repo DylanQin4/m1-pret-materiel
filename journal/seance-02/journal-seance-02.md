@@ -4,8 +4,8 @@
 |---|---|
 | **Numéro ETU** | ETU001792 |
 | **Nom et prénom** | Qin Dylan |
-| **Date** | 23/12/2026 |
-| **Durée réelle** | |
+| **Date** | 23/12/2026 et 27/12/2026 |
+| **Durée réelle** | 6h |
 | **Dépôt public** | https://github.com/DylanQin4/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-02/journal-seance-02.md` |
 | **Dernier commit** | |
@@ -36,8 +36,8 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | 14:30 | 3 | `formulaire.php` : liste des equipements disponibles, preselection avec `?equipement=`, validation PHP, saisie conservee, enregistrement dans une transaction, redirection vers `liste.php` | `fetchColumn() on true`, dates fausses acceptees par `strtotime()`, noms avec accents refuses | Ne pas ecraser `$stmt` avec `execute()`, `DateTime::createFromFormat()`, regex avec `\p{L}` |
 | 18:00 | 4 | `detail.php` : equipement lu avec `?id=`, historique des prets (plus recent en premier), erreur 404 si l'id est faux, bouton Emprunter si disponible. Redirection du formulaire vers la fiche | L'historique affichait "Aucun pret" pour un equipement prete | La condition testait l'etat de l'equipement. Tester plutot si la liste des prets est vide : `!empty($historyEmprunts)`. Erreur signalee par l'IA |
 | 19:00 | 5 | En-tete, navigation et pied de page mis dans `inc/header.php` et `inc/footer.php`, utilises par les 3 pages. Titre, description et lien actif changent avec des variables | `include(/inc/header.php): Failed to open stream` : la page s'affichait sans en-tete ni style | Le `/` au debut cherche a la racine de l'ordinateur. Utiliser `__DIR__ . '/inc/header.php'`. Cause trouvee avec l'IA |
-| | 6 | | | |
-| | 7 | | | |
+| 21:20 | 6 | Champ de recherche dans `liste.php`. Injection SQL reproduite puis corrigee avec une requete preparee. Faille XSS reproduite dans `detail.php` puis corrigee avec `e()` | Comprendre pourquoi `' OR '1'='1` affiche tous les equipements | Relire la requete obtenue : c'est `LIKE '%'` qui accepte tout, pas `'1'='1%'`. |
+| 22:40 | 7 | Defi B : recherche par designation et par etat, combinables, avec une requete preparee | Verifier l'etat recu et relier plusieurs conditions dans le `WHERE` | `in_array()` et `implode(' AND ', ...)`, fonctions donnees par l'IA |
 
 ### Questions posées par le TP
 
@@ -92,19 +92,19 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 ### Expérience A : injection SQL
 
-- **Requête avec concaténation** (copiez la ligne de code) : $equipements = $pdo->query("SELECT * FROM equipements WHERE designation LIKE '%" . $search . "%' ORDER BY reference")->fetchAll();
+- **Requête avec concaténation** (copiez la ligne de code) : `$equipements = $pdo->query("SELECT * FROM equipements WHERE designation LIKE '%" . $search . "%' ORDER BY reference")->fetchAll();`
 - **Recherche normale** (valeur saisie et résultat) : valeur saisie: 4, et le resultat affiche l'equipement RP-003 	Raspberry Pi 4
-- **Recherche `' OR '1'='1`** : requete obtenue, resultat affiche, explication : SELECT * FROM equipements WHERE designation LIKE '%' OR '1'='1%' ORDER BY reference, resultat: tous les equipements, explication: le ' ferme le texte, donc la suite devient du SQL. Tout s'affiche a cause de LIKE '%', qui accepte toutes les designations.
-- **Correction appliquée** (copiez la ligne de code) : $stmt = $pdo->prepare('SELECT * FROM equipements WHERE designation LIKE ? ORDER BY reference');
+- **Recherche `' OR '1'='1`** : requete obtenue, resultat affiche, explication : `SELECT * FROM equipements WHERE designation LIKE '%' OR '1'='1%' ORDER BY reference`, resultat: tous les equipements, explication: le ' ferme le texte, donc la suite devient du SQL. Tout s'affiche a cause de LIKE '%', qui accepte toutes les designations.
+- **Correction appliquée** (copiez la ligne de code) : `$stmt = $pdo->prepare('SELECT * FROM equipements WHERE designation LIKE ? ORDER BY reference');`
 - **Résultat après correction** : Apres correction, l'injection ne fonctionne plus : ce que tape le visiteur est cherche comme du simple texte. La recherche `' OR '1'='1` ne renvoie plus aucun equipement.
 
 ### Expérience B : faille XSS
 
-- **Ligne de code sans échappement** : <li><?= $emp['emprunteur'] ?> · <?= e($emp['date_sortie']) ?> → <?= e($emp['date_retour_prevue']) ?><?= $emp['date_retour_effective'] != null ? ' · Rendu le: '. e($emp['date_retour_effective']) : null ?></li>
+- **Ligne de code sans échappement** : `<li><?= $emp['emprunteur'] ?> · <?= e($emp['date_sortie']) ?> → <?= e($emp['date_retour_prevue']) ?><?= $emp['date_retour_effective'] != null ? ' · Rendu le: '. e($emp['date_retour_effective']) : null ?></li>`
 - **Valeur enregistrée** : `<script>alert('XSS')</script>`
 - **Comportement observé dans la page** : Une alert avec le message 'XSS' s'affiche dans la page de detail
 - **Explication** : Le navigateur lit donc la balise script comme du code et non comme du texte. Le script est enregistre dans la base, donc il s'execute chaque fois que quelqu'un ouvre la page de detail. C'est une faille XSS stockee. Un attaquant pourrait l'utiliser pour voler une session ou modifier la page.
-- **Correction appliquée et résultat** : J'ai ajoute la fonction e() autour du nom de l'emprunteur : <?= e($emp['emprunteur']) ?>. Cette fonction remplace les caracteres speciaux, par exemple < devient &lt;. Apres correction, l'alerte ne s'affiche plus. La page montre simplement le texte `<script>alert('XSS')</script>`.
+- **Correction appliquée et résultat** : J'ai ajoute la fonction `e()` autour du nom de l'emprunteur : `<?= e($emp['emprunteur']) ?>`. Cette fonction remplace les caracteres speciaux, par exemple `<` devient `&lt;`. Apres correction, l'alerte ne s'affiche plus. La page montre simplement le texte `<script>alert('XSS')</script>`.
 
 ---
 
@@ -156,6 +156,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 aucun usage
 
+### Échange n° 6
+
+- **Partie / niveau** : Partie 7, niveau 3 (defi B, recherche complete)
+- **Essai seul avant le prompt** : 15min
+- **Prompt envoyé** : 2 questions : "Quelle est la fonction PHP pour verifier si une valeur est dans un tableau ?" et "Quelle est la fonction PHP pour assembler les elements d'un tableau en un seul texte ?"
+- **Réponse retenue** : `in_array($etat, $etats, true)` pour ignorer un etat qui n'existe pas. `implode(' AND ', $conditions)` pour relier les conditions du `WHERE`
+- **Réponse rejetée ou modifiée** : aucune
+- **Vérification effectuée** : j'ai teste chaque cas avec une URL differente (designation, etat, les deux, etat inexistant)
+- **Apprentissage** : Le true de in_array active la comparaison stricte.
+
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
 ---
@@ -173,10 +183,10 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-02/captures/`) :
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : B
+- **Démarche suivie** : J'ai ajoute une liste deroulante pour choisir l'etat. Ensuite, j'ai construit une seule requete : chaque filtre rempli ajoute une condition, et les conditions sont reliees par AND. On peut donc chercher par designation, par etat, ou avec les deux ensemble. Les valeurs du visiteur ne sont jamais collees dans le SQL, elles passent par des ? et par execute(). Un etat qui n'existe pas dans la liste est ignore. Enfin, j'ai teste chaque cas avec une URL differente.
+- **Résultat** (captures dans `journal/seance-02/captures/`) : tri par 'Prêté'
+- **Limites constatées** : La recherche porte seulement sur la designation et l'etat, pas sur la reference
 
 ---
 
@@ -184,59 +194,63 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 **1. Différence entre GET et POST, avec un usage de chacun dans l'application**
 
-> 
+> GET envoie les donnees dans l'URL, donc elles sont visibles. Dans l'application, la recherche utilise GET : liste.php?q=scie&etat=Disponible.
+
+> POST envoie les donnees dans le corps de la requete, donc elles n'apparaissent pas dans l'URL. On l'utilise pour ajouter, modifier ou supprimer des donnees. Dans l'application, l'enregistrement d'un emprunt utilise POST, car il ajoute une ligne dans la base.
 
 **2. Pourquoi une requête préparée plutôt qu'une concaténation ?**
 
-> 
+> Avec une concatenation, le texte du visiteur est colle directement dans la requete SQL. Il peut donc modifier la requete : c'est l'injection SQL.
 
 **3. Rôle de `htmlspecialchars`, et faille évitée**
 
-> 
+> La fonction htmlspecialchars() transforme les caracteres speciaux du HTML en texte sans danger. Par exemple, < devient `&lt;`. Elle evite la faille XSS, c'est-a-dire l'injection de code JavaScript dans la page.
 
 **4. Pourquoi rediriger après un POST réussi ?**
 
-> 
+> Apres un POST, si on actualise la page, le navigateur renvoie le formulaire. Avec une redirection, le navigateur ouvre une nouvelle page en GET. Si on actualise cette page, on recharge seulement l'affichage et rien n'est enregistre de nouveau.
 
 **5. Différence entre `include` et `require`**
 
-> 
+> Avec include, PHP affiche un avertissement et la page continue. Avec require, PHP declenche une erreur fatale et la page s'arrete.
 
 **6. Deux défauts de l'organisation actuelle du code (une page, un fichier)**
 
-> 
+> chaque fichier melange plusieurs roles. Dans liste.php, on trouve la requete SQL, le traitement de la recherche et l'affichage HTML.
+
+> le code se repete d'une page a l'autre. Chaque page doit refaire la connexion.
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : faille par injection sql et faille xss
+- **Une notion encore floue** : aucune
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : aucune
+- **Part du travail assistée par l'IA** (estimation en %) : 20%
 - **Trois répétitions ou défauts repérés dans mon code actuel** (pour la séance 3) :
-  1.
-  2.
-  3.
-- **Question à poser en début de séance 3** :
+  1. Le SQL, la logique et le HTML sont melanges dans le meme fichier (`liste.php`, `detail.php`, `formulaire.php`).
+  2. Le tableau $couleurs est copie dans `liste.php` et `detail.php`. Si un etat change, il faut modifier les 2 fichiers.
+  3. require db.php et $pdo = connecter() sont répétés dans chaque page.
+- **Question à poser en début de séance 3** : Comment separer le SQL, la logique et l'affichage sans avoir trop de fichiers ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☐ | ☐ |
-| Connexion et requêtes avec PDO | ☐ | ☐ | ☐ | ☐ |
-| Requêtes préparées | ☐ | ☐ | ☐ | ☐ |
-| Traitement d'un formulaire POST | ☐ | ☐ | ☐ | ☐ |
-| Échappement et failles XSS | ☐ | ☐ | ☐ | ☐ |
+| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☐ | ☒ |
+| Connexion et requêtes avec PDO | ☐ | ☐ | ☐ | ☒ |
+| Requêtes préparées | ☐ | ☐ | ☐ | ☒ |
+| Traitement d'un formulaire POST | ☐ | ☐ | ☐ | ☒ |
+| Échappement et failles XSS | ☐ | ☐ | ☐ | ☒ |
 
 ---
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `php init.php` recrée la base sans erreur
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-02/` du dépôt public
-- [ ] Captures dans `journal/seance-02/captures/`
-- [ ] Sources placées dans `seance-02/`, fichier `.sqlite` non versionné, commits poussés
+- [x] `php init.php` recrée la base sans erreur
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-02/` du dépôt public
+- [x] Captures dans `journal/seance-02/captures/`
+- [x] Sources placées dans `seance-02/`, fichier `.sqlite` non versionné, commits poussés
 - [ ] Tag `seance-02` créé et poussé
