@@ -58,13 +58,14 @@ $couleurs = [
                             <td colspan="4" class="text-center">Aucun equipement</td>
                         </tr>
                     <?php else: ?>
-                        <?php foreach ($equipements as $ep): ?>
+                        <?php foreach ($equipements as $eq): ?>
                             <tr>
-                                <td><?= e($ep['reference']) ?></td>
-                                <td><?= e($ep['designation']) ?></td>
+                                <td><?= e($eq['reference']) ?></td>
+                                <td><?= e($eq['designation']) ?></td>
                                 <td>
                                     <span class="badge <?= $couleurs[$eq['etat']] ?? 'theme-secondary' ?>">
-                                    <?= e($ep['etat']) ?>
+                                        <?= e($eq['etat']) ?>
+                                    </span>
                                 </td>
                                 <td><a class="btn btn-sm btn-outline theme-primary" href="detail.php?id=<?= (int) $eq['id'] ?>">Voir</a></td>
                             </tr>
