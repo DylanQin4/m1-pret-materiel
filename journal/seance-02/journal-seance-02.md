@@ -68,7 +68,9 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 **Partie 6 : une requête préparée suffit-elle à elle seule à protéger l'application ? L'échappement HTML et la requête préparée sont-ils interchangeables ?**
 
-> Réponse :
+> Réponse : Non, une requete preparee ne suffit pas. Elle protege la base de donnees, mais pas l'affichage de la page.
+
+> Ils ne sont pas interchangeables car la requete preparee protege quand on envoie une valeur a la base, et e() quand on affiche une valeur dans la page.
 
 ---
 
@@ -98,11 +100,11 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 ### Expérience B : faille XSS
 
-- **Ligne de code sans échappement** :
-- **Valeur enregistrée** :
-- **Comportement observé dans la page** :
-- **Explication** :
-- **Correction appliquée et résultat** :
+- **Ligne de code sans échappement** : <li><?= $emp['emprunteur'] ?> · <?= e($emp['date_sortie']) ?> → <?= e($emp['date_retour_prevue']) ?><?= $emp['date_retour_effective'] != null ? ' · Rendu le: '. e($emp['date_retour_effective']) : null ?></li>
+- **Valeur enregistrée** : `<script>alert('XSS')</script>`
+- **Comportement observé dans la page** : Une alert avec le message 'XSS' s'affiche dans la page de detail
+- **Explication** : Le navigateur lit donc la balise script comme du code et non comme du texte. Le script est enregistre dans la base, donc il s'execute chaque fois que quelqu'un ouvre la page de detail. C'est une faille XSS stockee. Un attaquant pourrait l'utiliser pour voler une session ou modifier la page.
+- **Correction appliquée et résultat** : J'ai ajoute la fonction e() autour du nom de l'emprunteur : <?= e($emp['emprunteur']) ?>. Cette fonction remplace les caracteres speciaux, par exemple < devient &lt;. Apres correction, l'alerte ne s'affiche plus. La page montre simplement le texte `<script>alert('XSS')</script>`.
 
 ---
 

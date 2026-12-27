@@ -42,9 +42,9 @@ $activePage = "liste.php";
                 </thead>
                 <tbody>
                     <?php if (empty($equipements)): ?>
-                        <td colspan="4" class="text-center">
+                        <tr><td colspan="4" class="text-center">
                             <?= $search === '' ? 'Aucun équipement' : 'Aucun résultat pour « ' . e($search) . ' »' ?>
-                        </td>
+                        </td></tr>
                     <?php else: ?>
                         <?php foreach ($equipements as $eq): ?>
                             <tr>
