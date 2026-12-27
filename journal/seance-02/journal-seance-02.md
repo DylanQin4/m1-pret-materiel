@@ -34,7 +34,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | 22:58 | 1 | J'ai rempli les trous dans les 3 fichiers | Je ne savais pas comment trouver les infos dont j'avais besoin dans la documentation de PHP | J'ai demande a une IA de m'apprendre a chercher |
 | 23:20 | 2 | Tableau de `liste.php` rempli depuis la base avec `foreach`, badge de couleur selon l'etat, message si la liste est vide | Mauvaise variable dans la boucle (`$ep` et `$eq`) | Erreurs signalees par l'IA, corrigees avec le meme nom `$eq` partout |
 | 14:30 | 3 | `formulaire.php` : liste des equipements disponibles, preselection avec `?equipement=`, validation PHP, saisie conservee, enregistrement dans une transaction, redirection vers `liste.php` | `fetchColumn() on true`, dates fausses acceptees par `strtotime()`, noms avec accents refuses | Ne pas ecraser `$stmt` avec `execute()`, `DateTime::createFromFormat()`, regex avec `\p{L}` |
-| | 4 | | | |
+| 18:00 | 4 | `detail.php` : equipement lu avec `?id=`, historique des prets (plus recent en premier), erreur 404 si l'id est faux, bouton Emprunter si disponible. Redirection du formulaire vers la fiche | L'historique affichait "Aucun pret" pour un equipement prete | La condition testait l'etat de l'equipement. Tester plutot si la liste des prets est vide : `!empty($historyEmprunts)`. Erreur signalee par l'IA |
 | | 5 | | | |
 | | 6 | | | |
 | | 7 | | | |
@@ -137,6 +137,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse rejetée ou modifiée** : le premier conseil de l'IA donnait une erreur : `preg_match(): Compilation failed: invalid range in character class at offset 8`. Dans `[\p{L}-' ]`, le tiret est lu comme un intervalle (comme `a-z`). Correction : tiret a la fin, `"/^[\p{L}' -]*$/u"`
 - **Vérification effectuée** : j'ai envoye le formulaire avec `Hélène N'Diaye` : le pret est enregistre.
 - **Apprentissage** : un tiret place entre deux caracteres signifie de ... à ... , donc [a-z] accepte toutes les lettres de a à z. S'il est place au debut ou a la fin, comme dans [az-], il n'a rien a relier et devient un simple tiret.
+
+### Échange n° 4
+
+- **Partie / niveau** : Partie 4, niveau 2 (page `detail.php`)
+- **Essai seul avant le prompt** : j'ai ecrit la lecture de l'id, les 2 requetes preparees, le code 404 et l'affichage de l'historique. Duree : 30min
+- **Prompt envoyé** : "Regarde ce que j'ai fait dans `detail.php`."
+- **Réponse retenue** : afficher un message sur la page 404 (elle etait blanche a cause de `exit`), changer le titre selon l'equipement. Ensuite, tester `!empty($historyEmprunts)` et pas l'etat de l'equipement, et rediriger vers `detail.php`
+- **Réponse rejetée ou modifiée** : aucune
+- **Vérification effectuée** : J'ai teste dans mon navigateur une copie du projet avec les id 1, 2, 4, 99 et abc, puis un emprunt.
+- **Apprentissage** : Eviter `exit;` pendant une page introuvable. 
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
