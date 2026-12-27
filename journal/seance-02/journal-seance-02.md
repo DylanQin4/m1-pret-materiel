@@ -35,7 +35,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | 23:20 | 2 | Tableau de `liste.php` rempli depuis la base avec `foreach`, badge de couleur selon l'etat, message si la liste est vide | Mauvaise variable dans la boucle (`$ep` et `$eq`) | Erreurs signalees par l'IA, corrigees avec le meme nom `$eq` partout |
 | 14:30 | 3 | `formulaire.php` : liste des equipements disponibles, preselection avec `?equipement=`, validation PHP, saisie conservee, enregistrement dans une transaction, redirection vers `liste.php` | `fetchColumn() on true`, dates fausses acceptees par `strtotime()`, noms avec accents refuses | Ne pas ecraser `$stmt` avec `execute()`, `DateTime::createFromFormat()`, regex avec `\p{L}` |
 | 18:00 | 4 | `detail.php` : equipement lu avec `?id=`, historique des prets (plus recent en premier), erreur 404 si l'id est faux, bouton Emprunter si disponible. Redirection du formulaire vers la fiche | L'historique affichait "Aucun pret" pour un equipement prete | La condition testait l'etat de l'equipement. Tester plutot si la liste des prets est vide : `!empty($historyEmprunts)`. Erreur signalee par l'IA |
-| | 5 | | | |
+| 19:00 | 5 | En-tete, navigation et pied de page mis dans `inc/header.php` et `inc/footer.php`, utilises par les 3 pages. Titre, description et lien actif changent avec des variables | `include(/inc/header.php): Failed to open stream` : la page s'affichait sans en-tete ni style | Le `/` au debut cherche a la racine de l'ordinateur. Utiliser `__DIR__ . '/inc/header.php'`. Cause trouvee avec l'IA |
 | | 6 | | | |
 | | 7 | | | |
 
@@ -62,7 +62,9 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 **Partie 5 : combien de lignes étaient identiques entre vos pages avant la factorisation ? Quelle différence entre `include` et `require` ? Qu'y a-t-il de fragile dans le partage de variables entre fichiers ?**
 
-> Réponse :
+> Réponse : j'ai compte 33 lignes identiques dans les 3 pages, 27 pour le header et 6 pour le footer de page. La difference apparait quand le fichier est introuvable : include affiche un avertissement et le script continue, alors que require provoque une erreur fatale et l'arrete. 
+
+> Le fichier `header.php` a besoin de variables creees dans une autre page, comme `$title`, mais rien ne l'indique. Si on oublie `$title`, la page s'affiche avec un avertissement et un titre vide. Si `header.php` utilise un nom de variable deja pris par la page, il remplace sa valeur sans aucune erreur. Et pour savoir quelles variables creer, il faut lire tout le code de `header.php`. Une fonction comme `afficherHeader($title)` est plus sure, car elle montre clairement ce qu'il faut lui donner.
 
 **Partie 6 : une requête préparée suffit-elle à elle seule à protéger l'application ? L'échappement HTML et la requête préparée sont-ils interchangeables ?**
 
@@ -136,7 +138,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse retenue** : `Hélène` est refuse, car `a-zA-Z` ne contient pas les lettres avec accent. Utiliser `\p{L}` (toutes les lettres) avec l'option `u` (texte en UTF-8)
 - **Réponse rejetée ou modifiée** : le premier conseil de l'IA donnait une erreur : `preg_match(): Compilation failed: invalid range in character class at offset 8`. Dans `[\p{L}-' ]`, le tiret est lu comme un intervalle (comme `a-z`). Correction : tiret a la fin, `"/^[\p{L}' -]*$/u"`
 - **Vérification effectuée** : j'ai envoye le formulaire avec `Hélène N'Diaye` : le pret est enregistre.
-- **Apprentissage** : un tiret place entre deux caracteres signifie de ... à ... , donc [a-z] accepte toutes les lettres de a à z. S'il est place au debut ou a la fin, comme dans [az-], il n'a rien a relier et devient un simple tiret.
+- **Apprentissage** : un tiret place entre deux caracteres signifie de ... à ... , donc [a-z] accepte toutes les lettres de a a z. S'il est place au debut ou a la fin, comme dans [az-], il n'a rien a relier et devient un simple tiret.
 
 ### Échange n° 4
 
@@ -147,6 +149,10 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse rejetée ou modifiée** : aucune
 - **Vérification effectuée** : J'ai teste dans mon navigateur une copie du projet avec les id 1, 2, 4, 99 et abc, puis un emprunt.
 - **Apprentissage** : Eviter `exit;` pendant une page introuvable. 
+
+### Échange n° 5
+
+aucun usage
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
