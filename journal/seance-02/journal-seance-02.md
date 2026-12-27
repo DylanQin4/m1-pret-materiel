@@ -32,8 +32,8 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 22:58 | 1 | J'ai rempli les trous dans les 3 fichiers | Je ne savais pas comment trouver les infos dont j'avais besoin dans la documentation de PHP | J'ai demande a une IA de m'apprendre a chercher |
-| | 2 | | | |
-| | 3 | | | |
+| 23:20 | 2 | Tableau de `liste.php` rempli depuis la base avec `foreach`, badge de couleur selon l'etat, message si la liste est vide | Mauvaise variable dans la boucle (`$ep` et `$eq`) | Erreurs signalees par l'IA, corrigees avec le meme nom `$eq` partout |
+| 14:30 | 3 | `formulaire.php` : liste des equipements disponibles, preselection avec `?equipement=`, validation PHP, saisie conservee, enregistrement dans une transaction, redirection vers `liste.php` | `fetchColumn() on true`, dates fausses acceptees par `strtotime()`, noms avec accents refuses | Ne pas ecraser `$stmt` avec `execute()`, `DateTime::createFromFormat()`, regex avec `\p{L}` |
 | | 4 | | | |
 | | 5 | | | |
 | | 6 | | | |
@@ -58,7 +58,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 **Partie 3 : que se passe-t-il à l'actualisation (F5) après un enregistrement ? Le résultat serait-il le même sans redirection ?**
 
-> Réponse :
+> Réponse : La page liste est rechargee, donc aucun nouveau pret n'est cree. Sans redirection le resultat ne serait pas le meme car le navigateur va essayer de renvoyer la formulaire avec une demande de confirmation. Donc on risque d'enregistrer 2 fois le meme pret.
 
 **Partie 5 : combien de lignes étaient identiques entre vos pages avant la factorisation ? Quelle différence entre `include` et `require` ? Qu'y a-t-il de fragile dans le partage de variables entre fichiers ?**
 
@@ -74,12 +74,13 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Test | Résultat observé | Conforme au cahier des charges ? |
 |---|---|---|
-| Formulaire vide | | |
-| E-mail invalide | | |
-| Retour antérieur à la sortie | | |
-| Prêt valide : prêt enregistré, état de l'équipement modifié | | |
-| Actualisation (F5) après enregistrement | | |
-| Équipement déjà prêté, valeur du champ modifiée dans les outils de développement | | |
+| Formulaire vide | 5 erreurs affichees, rien n'est enregistre | Oui |
+| E-mail invalide | Message "Format d'email invalide", saisie conservee | Oui |
+| Retour antérieur à la sortie | Message d'erreur sur la date de retour, rien n'est enregistre | Oui |
+| Prêt valide : prêt enregistré, état de l'équipement modifié | Pret enregistre, equipement passe a "Prete", redirection vers `liste.php` | Oui |
+| Actualisation (F5) après enregistrement | `liste.php` est rechargee, pas de nouveau pret | Oui |
+| Équipement déjà prêté, valeur du champ modifiée dans les outils de développement | Message "L'equipement n'est pas disponible", rien n'est enregistre | Oui |
+
 
 ---
 
@@ -119,13 +120,23 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt** :
-- **Prompt envoyé** :
-- **Réponse retenue** :
-- **Réponse rejetée ou modifiée** :
-- **Vérification effectuée** :
-- **Apprentissage** :
+- **Partie / niveau** : Partie 3, niveau 2 (etapes 1 et 2 : liste des equipements et preselection)
+- **Essai seul avant le prompt** : j'ai ecrit la requete, le `foreach` et le `selected`. Ca marche avec un bon id, mais pas avec un id inexistant. Duree : 15min
+- **Prompt envoyé** : "Regarde ce que j'ai fait dans `formulaire.php`. Bug : quand je mets un id qui n'existe pas dans `?equipement=`, la derniere option est toujours selectionnee."
+- **Réponse retenue** : le PHP est bon, aucune option n'a `selected`. C'est le navigateur qui choisit : la premiere option, ou l'ancien choix garde par Firefox apres F5. Ajouter une option vide et `required`, renommer `$equipement` en `$equipement_id`
+- **Réponse rejetée ou modifiée** : aucune
+- **Vérification effectuée** : j'ai teste le HTML envoye par le serveur avec les id 1, 2, 3, 99 et abc.
+- **Apprentissage** : C'est ne navigateur qui choisi l'option affichee quand php ne met selected nulle part.
+
+### Échange n° 3
+
+- **Partie / niveau** : Partie 3, niveau 2 (validation du nom avec une regex)
+- **Essai seul avant le prompt** : j'ai ecrit `preg_match("/^[a-zA-Z-' ]*$/", $emprunteur)`. Je n'avais pas teste les noms avec accents.
+- **Prompt envoyé** : "Regarde les corrections que j'ai faites dans `formulaire.php`."
+- **Réponse retenue** : `Hélène` est refuse, car `a-zA-Z` ne contient pas les lettres avec accent. Utiliser `\p{L}` (toutes les lettres) avec l'option `u` (texte en UTF-8)
+- **Réponse rejetée ou modifiée** : le premier conseil de l'IA donnait une erreur : `preg_match(): Compilation failed: invalid range in character class at offset 8`. Dans `[\p{L}-' ]`, le tiret est lu comme un intervalle (comme `a-z`). Correction : tiret a la fin, `"/^[\p{L}' -]*$/u"`
+- **Vérification effectuée** : j'ai envoye le formulaire avec `Hélène N'Diaye` : le pret est enregistre.
+- **Apprentissage** : un tiret place entre deux caracteres signifie de ... à ... , donc [a-z] accepte toutes les lettres de a à z. S'il est place au debut ou a la fin, comme dans [az-], il n'a rien a relier et devient un simple tiret.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -138,6 +149,7 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
 | `PHP Fatal error:  Uncaught PDOException: could not find driver` | Trou `___` pas rempli | `new PDO('sqlite:' . DB_FILE)` | Remplir tous les trous manquants avant de lancer (`php init.php`), verifier les drivers installes avec `php -m` |
+| Pas de message. Avec un id inexistant (`formulaire.php?equipement=99`), le dernier equipement choisi reste selectionne | Firefox garde les valeurs du formulaire apres F5. Le PHP ne met `selected` sur aucune option | Ajouter une option vide au debut : `<option value="">-- Choisir un equipement --</option>` et `required` sur le `<select>` | Tester l'URL dans un nouvel onglet et regarder le code source de la page |
 
 ---
 
