@@ -37,7 +37,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 11:45 | 1 | Copie de `seance-02/` en `seance-03/`, `public/index.php` pour observer la requete, `chemin_courant()` dans `src/helpers.php`, constantes dans `src/config.php`, connexion PDO deplacee dans `src/db.php` et ouverte une seule fois avec `static` | `config.php` risque d'etre charge 2 fois | `require_once` a la place de `require` dans `src/db.php` |
-| | 2 | | | |
+| 19:20 | 2 | Motifs `(\d+)` dans `src/routes.php`, trous de `src/router.php` (`preg_match`, `intval`, 404, 405), actions provisoires dans `src/actions.php`, `public/index.php` appelle `repartir()` | Je ne comprenais pas la ligne `$action(...)` | J'ai demande une explication a une IA |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
@@ -56,7 +56,11 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 **Partie 2 : que signifie l'opérateur `...` dans `$action(...)` ? Pourquoi distinguer 404 et 405 ? Quel est l'intérêt de convertir les paramètres en entiers à cet endroit ?**
 
-> Réponse :
+> Réponse : `...` sert a "deballer" un tableau : chaque element devient un argument separe de la fonction. Par exemple, si le tableau contient [3], $action(...[3]) revient a ecrire action_detail(3).
+
+> Les deux erreurs ne veulent pas dire la meme chose. 404 veut dire que l'adresse n'existe pas, comme /n-importe-quoi. 405 veut dire que l'adresse existe, mais pas avec cette methode, par exemple GET /prets/3/retour alors que la route accepte seulement POST. Donc, on peut facilement corriger la requete.
+
+> preg_match renvoie toujours du texte, donc on recoit '3' et pas 3. En faisant la conversion, on l'ecrit une seule fois au lieu de la repeter dans chaque action. Les actions recoivent directement un entier.
 
 **Partie 3 : combien de fichiers PHP sont accessibles directement depuis le navigateur ? Que contenait chaque ancienne page que vous avez désormais écrit une seule fois ?**
 
@@ -99,13 +103,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : Partie 2 / niveau 1
+- **Essai seul avant le prompt (durée, résultat)** : 10min a lire la doc mais je n'ai pas bien compris
+- **Prompt envoyé** : Je n'ai pas bien compris ce `$action(...array_map('intval', $trouve));`. Explique-moi. Comment php peut appeler un string en tant qu'une fonction?
+- **Réponse retenue (résumé)** : `$action` contient le nom d'une fonction et PHP a une regle speciale : quand il voit une variable suivie de parentheses, il lit le texte qu'elle contient et cherche une fonction qui porte ce nom, par exemple `action_detail`.
+- **Réponse rejetée ou modifiée, avec la raison** : aucune
+- **Vérification effectuée (documentation, test, relecture du code)** : validee par la documentation officielle de php
+- **Apprentissage (une phrase, avec vos mots)** : On peut mettre le nom d'une fonction dans une variable, puis appeler la fonction avec cette variable.
 
 ### Échange n° 2
 
