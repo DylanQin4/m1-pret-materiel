@@ -38,7 +38,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 |---|---|---|---|---|
 | 11:45 | 1 | Copie de `seance-02/` en `seance-03/`, `public/index.php` pour observer la requete, `chemin_courant()` dans `src/helpers.php`, constantes dans `src/config.php`, connexion PDO deplacee dans `src/db.php` et ouverte une seule fois avec `static` | `config.php` risque d'etre charge 2 fois | `require_once` a la place de `require` dans `src/db.php` |
 | 19:20 | 2 | Motifs `(\d+)` dans `src/routes.php`, trous de `src/router.php` (`preg_match`, `intval`, 404, 405), actions provisoires dans `src/actions.php`, `public/index.php` appelle `repartir()` | Je ne comprenais pas la ligne `$action(...)` | J'ai demande une explication a une IA |
-| | 3 | | | |
+| 21:00 | 3 | Fonctions `vue()`, `url()`, `rediriger()`, `erreur()`, `classe_etat()` dans `src/helpers.php`, mise en page commune dans `templates/layout.php`, un gabarit par page, SQL et validation dans `src/actions.php`, route pour le retour d'un pret, `init.php` mis a jour, anciennes pages supprimees | Les pages liste et detail n'avaient pas de style | Le nom de la fonction `classe_etat()` etait mal ecrit dans `src/helpers.php` : PHP s'arretait avant `layout.php`. J'ai corrige le nom |
 | | 4 | | | |
 | | 5 | | | |
 | | 6 | | | |
@@ -64,7 +64,11 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 **Partie 3 : combien de fichiers PHP sont accessibles directement depuis le navigateur ? Que contenait chaque ancienne page que vous avez désormais écrit une seule fois ?**
 
-> Réponse :
+> Réponse : Un seul : public/index.php. Le serveur a public/ comme racine, donc les fichiers de src/, templates/ et data/ et init.php, ne sont pas accessibles par une adresse.
+
+>- les `require_once` de `db.php` et `helpers.php`, qui sont maintenant dans `public/index.php` ;
+>- l'inclusion de `header.php` et `footer.php` et la balise `<main>`, qui sont maintenant dans `templates/layout.php` ;
+>- la variable `$activePage` pour le menu, remplacee par `chemin_courant()` dans le layout.
 
 **Partie 5 : quelle règle d'architecture déduisez-vous pour les fichiers de configuration, les mots de passe et les bases de données ?**
 
@@ -132,6 +136,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
 | Warning: Constant RACINE already defined | config.php est charge deux fois : par index.php, puis par src/db.php ligne 2 avec require | Remplacer require par require_once | Toujours utiliser require_once pour les fichiers qui declarent des constantes ou des fonctions |
+| Fatal error: Uncaught Error: Call to undefined function classe_etat() in templates/liste.php:38 (et templates/detail.php:7) | La fonction s'appelait `class_etat` dans `src/helpers.php`, mais les gabarits appellent `classe_etat` | Renommer la fonction en `classe_etat` dans `src/helpers.php` | lire le message d'erreur dans le terminal |
 
 ---
 
