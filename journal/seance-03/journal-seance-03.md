@@ -39,8 +39,8 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 11:45 | 1 | Copie de `seance-02/` en `seance-03/`, `public/index.php` pour observer la requete, `chemin_courant()` dans `src/helpers.php`, constantes dans `src/config.php`, connexion PDO deplacee dans `src/db.php` et ouverte une seule fois avec `static` | `config.php` risque d'etre charge 2 fois | `require_once` a la place de `require` dans `src/db.php` |
 | 19:20 | 2 | Motifs `(\d+)` dans `src/routes.php`, trous de `src/router.php` (`preg_match`, `intval`, 404, 405), actions provisoires dans `src/actions.php`, `public/index.php` appelle `repartir()` | Je ne comprenais pas la ligne `$action(...)` | J'ai demande une explication a une IA |
 | 21:00 | 3 | Fonctions `vue()`, `url()`, `rediriger()`, `erreur()`, `classe_etat()` dans `src/helpers.php`, mise en page commune dans `templates/layout.php`, un gabarit par page, SQL et validation dans `src/actions.php`, route pour le retour d'un pret, `init.php` mis a jour, anciennes pages supprimees | Les pages liste et detail n'avaient pas de style | Le nom de la fonction `classe_etat()` etait mal ecrit dans `src/helpers.php` : PHP s'arretait avant `layout.php`. J'ai corrige le nom |
-| 02:25 | 4 | Test des 9 requetes du tableau, comparaison du code attendu et du code obtenu (200, 303, 404, 405), aucun changement dans le code | | |
-| | 5 | | | |
+| 02:25 | 4 | Test des 9 requetes du tableau, comparaison du code attendu et du code obtenu (200, 303, 404, 405), aucun changement dans le code | Aucune | |
+| 02:40 | 5 | Base deplacee dans `public/` et `DB_FILE` adapte, test de `/pret.sqlite`, puis test de `/src/db.php`, `/templates/layout.php` et `/data/pret.sqlite`, base remise dans `data/` et `DB_FILE` retabli | Aucune | |
 | | 6 | | | |
 
 ### Questions posées par le TP
@@ -72,7 +72,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 **Partie 5 : quelle règle d'architecture déduisez-vous pour les fichiers de configuration, les mots de passe et les bases de données ?**
 
-> Réponse :
+> Réponse : On doit mettre les fichiers de configuration, les mots de passe et les bases de donnees en dehors du dossier public. Le navigateur ne doit jamais pouvoir y acceder par une adresse. Seul le code PHP les lit, directement sur le disque.
 
 ---
 
@@ -94,10 +94,10 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 ## 4. Expérience de la partie 5 : exposer la base
 
-- **Adresse testée et code obtenu pour `/pret.sqlite` avec la base dans `public/`** :
-- **Codes obtenus pour `/src/db.php`, `/templates/layout.php`, `/data/pret.sqlite` avec la base remise dans `data/`** :
-- **Explication du risque** :
-- **Règle d'architecture retenue** :
+- **Adresse testée et code obtenu pour `/pret.sqlite` avec la base dans `public/`** : Le navigateur telecharge toute la base de donnees, sans mot de passe et sans passer par index.php.
+- **Codes obtenus pour `/src/db.php`, `/templates/layout.php`, `/data/pret.sqlite` avec la base remise dans `data/`** : 404 pour les trois adresses. Ces fichiers existent sur le disque, mais ils sont en dehors de public/, donc le serveur ne les trouve pas.
+- **Explication du risque** : si la base est dans public/, n'importe qui peut la telecharger en devinant son nom.
+- **Règle d'architecture retenue** : on met dans public/ seulement ce que le navigateur doit pouvoir demander, c'est-a-dire index.php et les fichiers CSS, JavaScript et images.
 
 ---
 
