@@ -69,12 +69,19 @@ verifier(isset($erreurs['equipement_id']), 'valider() refuse un equipement deja 
 
 // enregistrer()
 Pret::enregistrer($valeurs);
-verifier(Equipement::trouver(1)['etat'] === 'Prêté', 'enregistrer() passe l\'équipement à « Prêté »');
+verifier(Equipement::trouver(1)['etat'] === 'Prêté', 'enregistrer() passe l\'equipement a « Prêté »');
 
 // rendre()
 $pret = Pret::deEquipement(1)[0];
 Pret::rendre($pret['id']);
-verifier(Equipement::trouver(1)['etat'] === 'Disponible', 'rendre() repasse l\'équipement à « Disponible »');
+verifier(Equipement::trouver(1)['etat'] === 'Disponible', 'rendre() repasse l\'equipement a « Disponible »');
+
+// valider()
+$erreurs = Pret::valider(array_merge($valeurs, ['date_retour' => '2027-01-12']));
+verifier($erreurs === [], 'valider() accepte un pret de 14 jours');
+
+$erreurs = Pret::valider(array_merge($valeurs, ['date_retour' => '2027-01-13']));
+verifier(isset($erreurs['date_retour']), 'valider() refuse un pret de 15 jours');
 
 echo "$reussites tests réussis - $echecs échecs\n";
 

@@ -9,6 +9,8 @@ use Throwable;
 
 class Pret
 {
+    const DUREE_MAX_JOURS = 14;
+
     public static function deEquipement(int $id): array
     {
         $stmt = Database::connexion()->prepare(
@@ -53,8 +55,16 @@ class Pret
             $erreurs['date_retour'] = 'La date de retour est requise';
         } elseif (!self::estDateValide($valeurs['date_retour'])) {
             $erreurs['date_retour'] = 'Date de retour invalide';
-        } elseif (!isset($erreurs['date_sortie']) && $valeurs['date_sortie'] > $valeurs['date_retour']) {
-            $erreurs['date_retour'] = 'La date de retour prévue ne doit pas être antérieure à la date de sortie';
+        } elseif (!isset($erreurs['date_sortie'])) {
+            $limite = (new DateTime($valeurs['date_sortie']))
+                ->modify('+' . self::DUREE_MAX_JOURS . ' days')
+                ->format('Y-m-d');
+
+            if ($valeurs['date_retour'] < $valeurs['date_sortie']) {
+                $erreurs['date_retour'] = 'La date de retour prevue ne doit pas etre anterieure à la date de sortie';
+            } elseif ($valeurs['date_retour'] > $limite) {
+                $erreurs['date_retour'] = 'Un pret ne peut pas depasser ' . self::DUREE_MAX_JOURS . ' jours';
+            }
         }
 
         return $erreurs;

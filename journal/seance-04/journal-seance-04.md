@@ -38,7 +38,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | 13:50 | 2 | chargeur automatique dans `app/autoload.php`, `config.php` et `routes.php` deplaces dans `config/`, gabarits deplaces dans `app/Views/`, `helpers.php` dans `app/`, `public/index.php` et `init.php` mis a jour, test de `Equipement::tous()` avec `essai.php` | Aucune | |
 | 18:00 | 3 | classes `Request`, `Controller` et `Router` dans `app/Core/`, 3 controleurs dans `app/Controllers/`, modele `app/Models/Pret.php` (validation, enregistrement et retour avec transaction), filtre par etat dans `Equipement::tous()`, table des routes avec `[Classe::class, 'methode']` | 1. Garder le site fonctionnel pendant la migration : si on change toutes les routes en meme temps, on ne sait plus d'ou vient l'erreur. 2. Savoir ou mettre chaque morceau de code : par exemple, la validation va dans le modele, mais le choix du code 422 va dans le controleur | 1. Migrer une route a la fois : pendant la migration, le routeur acceptait les anciennes fonctions et les nouveaux controleurs (`is_string($action)`). 2. Se poser la question : regle de gestion (modele), affichage (vue), ou requete et reponse HTTP (controleur) ? |
 | 21:00 | 4 | script `tests/modeles.php` avec une base temporaire et la fonction `verifier()`, 14 verifications sur `Equipement` et `Pret` (`valider()`, `enregistrer()`, `rendre()`), base temporaire supprimee a la fin, code de sortie non nul en cas d'echec, `DB_FILE` defini dans `config/config.php` seulement s'il n'existe pas deja | Aucune | |
-| | 5 | | | |
+| 22:45 | 5 | A : regle des 14 jours dans `Pret::valider()` avec la constante `DUREE_MAX_JOURS`, 2 tests ajoutes (14 jours accepte, 15 jours refuse), comparaison avec `formulaire.php` de la seance 2. B : audit des dependances avec 3 commandes `grep` (aucun resultat), verification des codes des routes | Aucune | |
 | | 6 | | | |
 
 ### Questions posées par le TP
@@ -69,7 +69,12 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 **Partie 5 : combien de fichiers la règle des 14 jours a-t-elle demandé de modifier, et lesquels ? Comment se compare l'effort avec celui de la séance 2 ?**
 
-> Réponse :
+> Réponse : La regle des 14 jours a demande de modifier un seul fichier de l'application : `app/Models/Pret.php`, ou j'ai ajoute une constante et une condition dans `valider()`. J'ai aussi modifie `tests/modeles.php` pour ajouter deux tests (14 jours accepte, 15 jours refuse), donc deux fichiers au total.
+
+> En seance 2, il aurait aussi fallu modifier un seul fichier, `formulaire.php`, et la condition a ecrire serait presque la meme. L'effort pour **ecrire** la regle est donc a peu pres egal. La difference est dans le reste du travail :
+>
+> - **Trouver ou l'ecrire** : il faut chercher au milieu du SQL et du HTML.
+> - **La verifier** : il faut remplir le formulaire a la main pour chaque cas.
 
 ---
 
@@ -77,19 +82,19 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| Nombre de vérifications écrites et nombre réussies | 14 ecrites, 14 reussies | Oui |
-| `grep -rn "Database" app/Controllers app/Views` | | |
-| `grep -rnE "echo|<html|<div" app/Models` | | |
-| `grep -rnE "\$_GET|\$_POST" app/Models app/Views` | | |
-| Routes de la séance 3 conservées (codes 200, 404, 405, 302) | | |
+| Nombre de vérifications écrites et nombre réussies | 16 ecrites, 16 reussies | Oui |
+| `grep -rn "Database" app/Controllers app/Views` | Aucun resultat : les controleurs et les vues n'accedent pas a la base | Oui |
+| `grep -rnE "echo|<html|<div" app/Models` | Aucun resultat : les modeles n'affichent rien | Oui |
+| `grep -rnE "\$_GET|\$_POST" app/Models app/Views` | Aucun resultat : seule la classe Request lit ces variables | Oui |
+| Routes de la séance 3 conservées (codes 200, 404, 405, 302) | 200, 404 et 405 identiques, redirection 303 au lieu de 302, comme en seance 3 | Oui |
 
 ---
 
 ## 4. Expérience A de la partie 5 : modifier une règle de gestion
 
-- **Règle ajoutée (durée maximale de 14 jours) et fichiers modifiés** :
-- **Même modification dans la séance 2 : fichiers concernés** :
-- **Conclusion sur la séparation des responsabilités** :
+- **Règle ajoutée (durée maximale de 14 jours) et fichiers modifiés** : 2 : Pret.php, tests/modeles.php
+- **Même modification dans la séance 2 : fichiers concernés** : 1: formulaire.php
+- **Conclusion sur la séparation des responsabilités** : separer les responsabilites demande plus de fichiers au depart, mais les modifications sont ensuite plus simples, plus sures et plus faciles a tester.
 
 ---
 
