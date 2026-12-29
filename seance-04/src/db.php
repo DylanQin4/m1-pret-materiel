@@ -1,5 +1,4 @@
 <?php
-require_once __DIR__ . '/config.php';
 
 function connecter(): PDO
 {
@@ -12,4 +11,3 @@ function connecter(): PDO
     }
     return $pdo;
 }
-

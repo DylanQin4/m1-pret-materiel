@@ -11,8 +11,9 @@ function e(?string $texte): string
     return htmlspecialchars($texte ?? '', ENT_QUOTES, 'UTF-8');
 }
 
-function classe_etat(string $etat): string {
-    return match($etat) {
+function classe_etat(string $etat): string
+{
+    return match ($etat) {
         'Disponible' => 'theme-success',
         'Prêté'      => 'theme-warning',
         'En panne'   => 'theme-danger',
@@ -35,10 +36,10 @@ function vue(string $gabarit, array $donnees = [], string $titre = NOM_APPLICATI
     extract($donnees, EXTR_SKIP);
 
     ob_start();
-    require RACINE . '/templates/' . $gabarit . '.php';
+    require RACINE . '/app/Views/' . $gabarit . '.php';
     $contenu = ob_get_clean();
 
-    require RACINE . '/templates/layout.php';
+    require RACINE . '/app/Views/layout.php';
 }
 
 
