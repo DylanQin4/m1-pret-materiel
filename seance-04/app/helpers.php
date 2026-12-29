@@ -43,9 +43,9 @@ function vue(string $gabarit, array $donnees = [], string $titre = NOM_APPLICATI
 }
 
 
-function rediriger(string $chemin): never
+function rediriger(string $chemin, int $code = 303, array $parametres = []): never
 {
-    header('Location: ' . url($chemin), true, 303);
+    header('Location: ' . url($chemin, $parametres), true, $code);
     exit;
 }
 

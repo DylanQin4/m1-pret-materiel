@@ -7,6 +7,8 @@ use PDO;
 
 class Equipement
 {
+    public const ETATS = ['Disponible', 'Prêté', 'En panne'];
+
     public static function trouver(int $id): array|false
     {
         $stmt = Database::connexion()->prepare('SELECT * FROM equipements WHERE id = :id');
@@ -57,8 +59,10 @@ class Equipement
 
     public static function decompte(): array
     {
-        return $nombres = Database::connexion()
+        $nombres = Database::connexion()
             ->query('SELECT etat, COUNT(*) FROM equipements GROUP BY etat')
             ->fetchAll(PDO::FETCH_KEY_PAIR);
+
+        return array_merge(['Disponible' => 0, 'Prêté' => 0, 'En panne' => 0], $nombres);
     }
 }

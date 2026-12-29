@@ -35,8 +35,8 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 13:00 | 1 | connexion PDO dans la classe `app/Core/Database.php`, modele `app/Models/Equipement.php` avec `trouver()`, `tous()`, `disponibles()`, `estDisponible()` et `decompte()` | Aucune | |
-| 13:50 | 2 | chargeur automatique dans `app/autoload.php`, `config.php` et `routes.php` deplaces dans `config/`, gabarits deplaces dans `app/Views/`, `helpers.php` dans `app/`, `public/index.php` et `init.php` mis a jour, test de `Equipement::tous()` avec `essai.php` | | |
-| | 3 | | | |
+| 13:50 | 2 | chargeur automatique dans `app/autoload.php`, `config.php` et `routes.php` deplaces dans `config/`, gabarits deplaces dans `app/Views/`, `helpers.php` dans `app/`, `public/index.php` et `init.php` mis a jour, test de `Equipement::tous()` avec `essai.php` | Aucune | |
+| 18:00 | 3 | classes `Request`, `Controller` et `Router` dans `app/Core/`, 3 controleurs dans `app/Controllers/`, modele `app/Models/Pret.php` (validation, enregistrement et retour avec transaction), filtre par etat dans `Equipement::tous()`, table des routes avec `[Classe::class, 'methode']` | 1. Garder le site fonctionnel pendant la migration : si on change toutes les routes en meme temps, on ne sait plus d'ou vient l'erreur. 2. Savoir ou mettre chaque morceau de code : par exemple, la validation va dans le modele, mais le choix du code 422 va dans le controleur | 1. Migrer une route a la fois : pendant la migration, le routeur acceptait les anciennes fonctions et les nouveaux controleurs (`is_string($action)`). 2. Se poser la question : regle de gestion (modele), affichage (vue), ou requete et reponse HTTP (controleur) ? |
 | | 4 | | | |
 | | 5 | | | |
 | | 6 | | | |
@@ -59,7 +59,9 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 **Partie 3 : pourquoi la méthode `erreur()` du contrôleur de base est-elle publique ? Que gagne-t-on à regrouper la validation dans le modèle ?**
 
-> Réponse :
+> Réponse : Parce que le Router doit pouvoir l'appeler.
+
+> Les regles sont ecrites a un seul endroit donc on peut reutiliser sans copier le code. On peut aussi la tester sans navigateur, dans tests/modeles.php, en lui donnant un simple tableau de valeurs. Enfin, le controleur reste court : il demande la liste des erreurs, puis il choisit de reafficher le formulaire ou d'enregistrer le pret.
 
 **Partie 4 : quelles parties de l'application restent impossibles à tester ainsi, et pourquoi ?**
 
@@ -125,7 +127,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
+| Pas de message d'erreur : dans `Equipement::decompte()`, un etat sans equipement n'apparait pas dans le resultat | `GROUP BY etat` renvoie seulement les etats qui existent dans la table | Ajouter les 3 etats avec la valeur 0 grace a `array_merge` : `decompte()` donne bien 0 pour un etat sans equipement | Tester aussi le cas ou un etat n'a aucun equipement |
 
 ---
 
