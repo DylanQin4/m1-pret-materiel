@@ -20,4 +20,13 @@ class Controller
     {
         erreur($code, $message);
     }
+
+    protected function json(mixed $donnees, int $code = 200): void
+    {
+        $texte = json_encode($donnees, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+
+        http_response_code($code);
+        header('Content-Type: application/json; charset=UTF-8');
+        echo $texte;
+    }
 }

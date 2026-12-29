@@ -39,4 +39,9 @@ class EquipementController extends Controller
             'prets'      => Pret::deEquipement($id),
         ], $equipement['reference'] . ' | ' . $equipement['designation']);
     }
+
+    public function api(): void
+    {
+        $this->json(Equipement::tous($this->requete->get('q')));
+    }
 }

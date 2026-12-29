@@ -11,4 +11,7 @@ return [
     ['GET',  '#^/prets/nouveau$#',          [PretController::class, 'formulaire']],
     ['POST', '#^/prets/nouveau$#',          [PretController::class, 'enregistrer']],
     ['POST', '#^/prets/(\d+)/retour$#',     [PretController::class, 'retour']],
+
+    // api
+    ['GET', '#^/api/equipements$#', [EquipementController::class, 'api']],
 ];
