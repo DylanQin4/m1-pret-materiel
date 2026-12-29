@@ -8,7 +8,7 @@
 | **Durée réelle** | 6h |
 | **Dépôt public** | https://github.com/DylanQin4/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-02/journal-seance-02.md` |
-| **Dernier commit** | |
+| **Dernier commit** | feat(part7): combine search by name and status |
 | **Système et version de PHP** | Linux et 8.5 |
 
 ---
