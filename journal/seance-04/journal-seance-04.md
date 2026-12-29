@@ -138,10 +138,10 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
+- **Défi choisi** (A, B, C ou D) : C
+- **Démarche suivie** : Ajouter json() dans Controller, ajouter l'action api() dans EquipementController, ajouter la route GET /api/equipements dans config/routes.php et tester avec curl -i, pour voir le code HTTP et l'en-tete en plus du contenu.
 - **Résultat** (captures dans `journal/seance-04/captures/`) :
-- **Limites constatées** :
+- **Limites constatées** : Les erreurs sont en HTML. POST /api/equipements donne bien un code 405, mais avec la page d'erreur du site. Un programme qui attend du JSON ne pourrait pas lire cette reponse.
 
 ---
 
@@ -149,60 +149,65 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 **1. Rôle du modèle, de la vue et du contrôleur, en une phrase chacun**
 
-> 
+> Modele : il lit et modifie les donnees, et il contient les regles.
+> Vue : elle affiche en HTML les donnees qu'on lui donne.
+> Controleur : il lit la requete, appelle le modele, puis choisit une vue ou une redirection.
 
 **2. Deux règles de dépendance entre modèle, vue et contrôleur**
 
-> 
+> Le modele ne connait ni la vue ni le controleur : il n'affiche pas de HTML et ne lit pas $_GET ou $_POST.
+> La vue n'accede jamais a la base : elle utilise seulement les variables donnees par le controleur.
 
 **3. Rôle du chargeur automatique et association d'une classe à un fichier**
 
-> 
+> Il charge le fichier d'une classe la premiere fois qu'on l'utilise, donc on n'a pas besoin d'ecrire un require pour chaque classe.
 
 **4. Pourquoi tester un modèle sans passer par le navigateur ?**
 
-> 
+> C'est plus rapide : une seule commande verifie toutes les regles, sans remplir le formulaire a la main.
 
 **5. Différence entre une méthode `static` et une méthode d'instance, avec un exemple de chaque dans l'application**
 
-> 
+> Une methode `static` s'appelle sur la classe, sans creer d'objet, par exemple Equipement::trouver(3). Une methode d'instance s'appelle sur un objet cree avec new et peut utiliser $this, par exemple $routeur->repartir($requete), qui utilise les routes gardees dans l'objet.
 
 **6. Deux limites de ce MVC fait maison**
 
-> 
+> Les modeles appellent directement Database::connexion(). Ils dependent donc toujours de cette classe.
+
+> Il manque des outils d'authentification et de secirite comme la protection CSRF des formulaires. Il faudrait tout ecrire soi-meme.
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : le chargeur automatique.
+- **Une notion encore floue** : Aucune
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : Aucune
+- **Part du travail assistée par l'IA** (estimation en %) : 0%
 - **Trois éléments de code écrits à la main qu'une bibliothèque pourrait fournir (pour la séance 5)** :
-  1.
-  2.
-  3.
-- **Question à poser en début de séance 5** :
+  1. Le chargeur automatique (app/autoload.php) : Composer peut le generer.
+  2. La fonction verifier() et le script de tests : PHPUnit.
+  3. Le routeur (app/Core/Router.php) : FastRoute ou Symfony Routing.
+- **Question à poser en début de séance 5** : comment savoir s'il vaut mieux utiliser une bibliotheque ou ecrire le code soi-meme?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Écrire une classe PHP (méthodes, propriétés, `static`) | ☐ | ☐ | ☐ | ☐ |
-| Utiliser les espaces de noms et le chargement automatique | ☐ | ☐ | ☐ | ☐ |
-| Séparer modèle, vue et contrôleur | ☐ | ☐ | ☐ | ☐ |
-| Écrire un test automatisé simple | ☐ | ☐ | ☐ | ☐ |
-| Expliquer une règle de dépendance entre couches | ☐ | ☐ | ☐ | ☐ |
+| Écrire une classe PHP (méthodes, propriétés, `static`) | ☐ | ☐ | ☐ | ☒ |
+| Utiliser les espaces de noms et le chargement automatique | ☐ | ☐ | ☐ | ☒ |
+| Séparer modèle, vue et contrôleur | ☐ | ☐ | ☐ | ☒ |
+| Écrire un test automatisé simple | ☐ | ☐ | ☐ | ☒ |
+| Expliquer une règle de dépendance entre couches | ☐ | ☐ | ☐ | ☒ |
 
 ---
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `php init.php`, `php tests/modeles.php` et `php -S localhost:8000 -t public` fonctionnent
-- [ ] Aucune requête SQL dans les contrôleurs et les vues, aucun HTML dans les modèles
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-04/` du dépôt public
-- [ ] Captures dans `journal/seance-04/captures/`
-- [ ] Sources placées dans `seance-04/`, commits poussés
-- [ ] Tag `seance-04` créé et poussé
+- [x] `php init.php`, `php tests/modeles.php` et `php -S localhost:8000 -t public` fonctionnent
+- [x] Aucune requête SQL dans les contrôleurs et les vues, aucun HTML dans les modèles
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-04/` du dépôt public
+- [x] Captures dans `journal/seance-04/captures/`
+- [x] Sources placées dans `seance-04/`, commits poussés
+- [x] Tag `seance-04` créé et poussé
