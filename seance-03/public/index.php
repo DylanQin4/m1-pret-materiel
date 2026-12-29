@@ -5,6 +5,7 @@ require_once RACINE . '/src/db.php';
 require_once RACINE . '/src/actions.php';
 require_once RACINE . '/src/router.php';
 
-$routes = require RACINE . '/src/routes.php';
+register_shutdown_function('journaliser');
 
+$routes = require RACINE . '/src/routes.php';
 repartir($_SERVER['REQUEST_METHOD'], chemin_courant(), $routes);

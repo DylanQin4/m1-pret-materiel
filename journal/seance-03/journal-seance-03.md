@@ -5,10 +5,10 @@
 | **Numéro ETU** | ETU001792 |
 | **Nom et prénom** | QIN Dylan |
 | **Date** | 28/12/2026 |
-| **Durée réelle** | |
+| **Durée réelle** | 6h |
 | **Dépôt public** | https://github.com/DylanQin4/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-03/journal-seance-03.md` |
-| **Dernier commit** | |
+| **Dernier commit** | feat(part6): add access log |
 | **Système et version de PHP** | Linux et 8.5 |
 
 ---
@@ -41,7 +41,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 21:00 | 3 | Fonctions `vue()`, `url()`, `rediriger()`, `erreur()`, `classe_etat()` dans `src/helpers.php`, mise en page commune dans `templates/layout.php`, un gabarit par page, SQL et validation dans `src/actions.php`, route pour le retour d'un pret, `init.php` mis a jour, anciennes pages supprimees | Les pages liste et detail n'avaient pas de style | Le nom de la fonction `classe_etat()` etait mal ecrit dans `src/helpers.php` : PHP s'arretait avant `layout.php`. J'ai corrige le nom |
 | 02:25 | 4 | Test des 9 requetes du tableau, comparaison du code attendu et du code obtenu (200, 303, 404, 405), aucun changement dans le code | Aucune | |
 | 02:40 | 5 | Base deplacee dans `public/` et `DB_FILE` adapte, test de `/pret.sqlite`, puis test de `/src/db.php`, `/templates/layout.php` et `/data/pret.sqlite`, base remise dans `data/` et `DB_FILE` retabli | Aucune | |
-| | 6 | | | |
+| 03:00 | 6 | Defi C : constante `FICHIER_JOURNAL` dans `src/config.php`, fonction `journaliser()` dans `src/helpers.php` (date, methode, chemin, code), appelee a la fin de chaque requete avec `register_shutdown_function` dans `public/index.php`, `data/*.log` ajoute dans `.gitignore` | Aucune | |
 
 ### Questions posées par le TP
 
@@ -94,7 +94,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 ## 4. Expérience de la partie 5 : exposer la base
 
-- **Adresse testée et code obtenu pour `/pret.sqlite` avec la base dans `public/`** : Le navigateur telecharge toute la base de donnees, sans mot de passe et sans passer par index.php.
+- **Adresse testée et code obtenu pour `/pret.sqlite` avec la base dans `public/`** : 200. Le navigateur telecharge toute la base de donnees, sans mot de passe et sans passer par index.php.
 - **Codes obtenus pour `/src/db.php`, `/templates/layout.php`, `/data/pret.sqlite` avec la base remise dans `data/`** : 404 pour les trois adresses. Ces fichiers existent sur le disque, mais ils sont en dehors de public/, donc le serveur ne les trouve pas.
 - **Explication du risque** : si la base est dans public/, n'importe qui peut la telecharger en devinant son nom.
 - **Règle d'architecture retenue** : on met dans public/ seulement ce que le navigateur doit pouvoir demander, c'est-a-dire index.php et les fichiers CSS, JavaScript et images.
@@ -137,15 +137,21 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 |---|---|---|---|
 | Warning: Constant RACINE already defined | config.php est charge deux fois : par index.php, puis par src/db.php ligne 2 avec require | Remplacer require par require_once | Toujours utiliser require_once pour les fichiers qui declarent des constantes ou des fonctions |
 | Fatal error: Uncaught Error: Call to undefined function classe_etat() in templates/liste.php:38 (et templates/detail.php:7) | La fonction s'appelait `class_etat` dans `src/helpers.php`, mais les gabarits appellent `classe_etat` | Renommer la fonction en `classe_etat` dans `src/helpers.php` | lire le message d'erreur dans le terminal |
+| Pas de message d'erreur : la date dans `data/acces.log` etait fausse (3 heures de retard) | PHP utilisait l'heure UTC par defaut, et pas l'heure de Madagascar | Ajouter `date_default_timezone_set('Indian/Antananarivo');` dans `src/config.php` | Regler le fuseau horaire au debut du projet et comparer l'heure du fichier avec l'heure reelle |
 
 ---
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
+- **Défi choisi** (A, B, C ou D) : C, journal d'acces
 - **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-03/captures/`) :
-- **Limites constatées** :
+  1. J'ai ajoute la constante `FICHIER_JOURNAL` dans `src/config.php`. Le fichier est dans `data/`, donc le navigateur ne peut pas le lire.
+  2. J'ai ecrit la fonction `journaliser()` dans `src/helpers.php`. Elle ecrit une ligne avec la date, la methode, le chemin et le code de reponse.
+  3. Dans `public/index.php`, j'utilise `register_shutdown_function('journaliser')`. PHP appelle la fonction a la fin de la requete, meme apres un `exit`. C'est important, car `erreur()` et `rediriger()` utilisent `exit`. Le code de reponse est aussi connu seulement a la fin.
+  4. J'utilise `FILE_APPEND` pour ajouter la ligne sans effacer les autres, et `LOCK_EX` pour que deux requetes n'ecrivent pas en meme temps.
+  5. J'ai ajoute `data/*.log` dans `.gitignore` pour ne pas envoyer le fichier sur GitHub.
+- **Résultat** (captures dans `journal/seance-03/captures/`) : chaque requete ajoute une ligne dans `data/acces.log`, meme pour les erreurs. Exemple : `2026-12-29 03:15:56 POST /equipements 405`
+- **Limites constatées** : le fichier grossit sans fin. Les parametres comme `?q=cam` ne sont pas notes. Les fichiers CSS ne sont pas notes, car le serveur les envoie sans passer par `index.php`.
 
 ---
 
@@ -153,60 +159,66 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 **1. Définissez le point d'entrée unique et indiquez le problème de la séance 2 qu'il résout**
 
-> 
+> Le point d'entree unique, c'est un seul fichier PHP, public/index.php, qui recoit toutes les demandes des pages et utilise repartir() pour appeler la bonne action selon la methode et le chemin.
+
+> En seance 2, chaque page etait un fichier appele directement par le navigateur (liste.php, detail.php, formulaire.php), donc il fallait reecrire au debut de chacun les memes choses : les require_once, la connexion a la base, le titre et l'inclusion de l'en-tete. Pour ajouter le journal d'acces, il aurait fallu modifier toutes ces pages, avec le risque d'en oublier une. Maintenant, ce code commun est execute a un seul endroit.
 
 **2. Pourquoi `public/` est-il le seul dossier exposé par le serveur ?**
 
-> 
+> Parce que le navigateur doit pouvoir demander seulement index.php et les fichiers comme le CSS. Si la base etait dans public/, donc n'importe qui pourrait la telecharger.
 
 **3. Que contient `$_SERVER['REQUEST_URI']` et comment isole-t-on le chemin ?**
 
-> 
+> Il contient l'adresse demandee sans le nom du serveur, mais avec les parametres, par exemple /equipements/3?q=cam. Pour garder seulement le chemin, on utilise parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), qui donne /equipements/3. Ensuite, rtrim enleve la barre finale, pour que /equipements/ et /equipements donnent la meme page.
 
 **4. Quelle différence entre une erreur 404 et une erreur 405 ?**
 
-> 
+> 404 veut dire que la page ou la donnee demandee n'existe pas, par exemple /n-importe-quoi ou /equipements/999. 
+
+> 405 veut dire que l'adresse existe, mais pas avec cette methode, par exemple GET /prets/3/retour alors que la route accepte seulement POST.
 
 **5. Quel est le rôle de `ob_start()` et `ob_get_clean()` dans la fonction `vue()` ?**
 
-> 
+> ob_start() demande a PHP de garder l'affichage en memoire au lieu de l'envoyer au navigateur. On execute ensuite le gabarit, puis ob_get_clean() recupere le HTML produit et vide cette memoire. On met ce HTML dans $contenu, et layout.php l'affiche au bon endroit, entre le menu et le pied de page. Sans ces fonctions, le contenu de la page s'afficherait avant l'en-tete.
 
 **6. Deux défauts de l'organisation actuelle (fonctions globales, SQL dans les actions...)**
 
-> 
+> 1. Le SQL est ecrit directement dans les actions.
+> 2. Les fonctions partagent le meme espace de noms, donc deux fonctions ne peuvent pas avoir le meme nom, sinon PHP affiche Cannot redeclare. Quand l'application grandit, actions.php devient tres long et on ne voit plus quelles fonctions vont ensemble.
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : l'interet de separer le dossier public du code source.
+- **Une notion encore floue** : j'ai encore du mal avec les expressions regulieres.
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : Aucune
+- **Part du travail assistée par l'IA** (estimation en %) : 10%
 - **Trois limites de mon code actuel (pour la séance 4)** :
-  1.
-  2.
-  3.
-- **Question à poser en début de séance 4** :
+  1. Le SQL est melange avec la logique dans actions.php, et toutes les fonctions sont globales.
+  2. Les etats (Disponible, Prêté, En panne) sont ecrits en texte a plusieurs endroits : une faute de frappe ne serait pas signalee par PHP.
+  3. Il n'y a pas de message de confirmation apres un pret ou un retour.
+
+- **Question à poser en début de séance 4** : enregistrer un pret modifie deux tables, prets et equipements. Dans quel modele faut-il mettre la transaction ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Lire une requête HTTP (méthode, chemin) | ☐ | ☐ | ☐ | ☐ |
-| Écrire une expression régulière simple | ☐ | ☐ | ☐ | ☐ |
-| Organiser du code en plusieurs fichiers | ☐ | ☐ | ☐ | ☐ |
-| Utiliser les fonctions de mise en tampon (`ob_start`) | ☐ | ☐ | ☐ | ☐ |
-| Notions de sécurité d'un serveur web | ☐ | ☐ | ☐ | ☐ |
+| Lire une requête HTTP (méthode, chemin) | ☐ | ☐ | ☐ | ☒ |
+| Écrire une expression régulière simple | ☐ | ☐ | ☒ | ☐ |
+| Organiser du code en plusieurs fichiers | ☐ | ☐ | ☐ | ☒ |
+| Utiliser les fonctions de mise en tampon (`ob_start`) | ☐ | ☐ | ☐ | ☒ |
+| Notions de sécurité d'un serveur web | ☐ | ☐ | ☐ | ☒ |
 
 ---
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `php init.php` recrée la base et `php -S localhost:8000 -t public` démarre l'application
-- [ ] Aucun fichier PHP hors de `public/index.php` n'est accessible directement
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-03/` du dépôt public
-- [ ] Captures dans `journal/seance-03/captures/`
-- [ ] Sources placées dans `seance-03/`, commits poussés
-- [ ] Tag `seance-03` créé et poussé
+- [x] `php init.php` recrée la base et `php -S localhost:8000 -t public` démarre l'application
+- [x] Aucun fichier PHP hors de `public/index.php` n'est accessible directement
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-03/` du dépôt public
+- [x] Captures dans `journal/seance-03/captures/`
+- [x] Sources placées dans `seance-03/`, commits poussés
+- [x] Tag `seance-03` créé et poussé

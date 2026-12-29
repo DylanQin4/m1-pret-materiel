@@ -54,3 +54,16 @@ function erreur(int $code, string $message): never
     vue('erreur', ['code' => $code, 'message' => $message], 'Erreur ' . $code);
     exit;
 }
+
+function journaliser(): void
+{
+    $ligne = sprintf(
+        "%s %s %s %d\n",
+        date('Y-m-d H:i:s'),
+        $_SERVER['REQUEST_METHOD'],
+        chemin_courant(),
+        http_response_code()
+    );
+
+    file_put_contents(FICHIER_JOURNAL, $ligne, FILE_APPEND | LOCK_EX);
+}
