@@ -37,7 +37,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | 13:00 | 1 | connexion PDO dans la classe `app/Core/Database.php`, modele `app/Models/Equipement.php` avec `trouver()`, `tous()`, `disponibles()`, `estDisponible()` et `decompte()` | Aucune | |
 | 13:50 | 2 | chargeur automatique dans `app/autoload.php`, `config.php` et `routes.php` deplaces dans `config/`, gabarits deplaces dans `app/Views/`, `helpers.php` dans `app/`, `public/index.php` et `init.php` mis a jour, test de `Equipement::tous()` avec `essai.php` | Aucune | |
 | 18:00 | 3 | classes `Request`, `Controller` et `Router` dans `app/Core/`, 3 controleurs dans `app/Controllers/`, modele `app/Models/Pret.php` (validation, enregistrement et retour avec transaction), filtre par etat dans `Equipement::tous()`, table des routes avec `[Classe::class, 'methode']` | 1. Garder le site fonctionnel pendant la migration : si on change toutes les routes en meme temps, on ne sait plus d'ou vient l'erreur. 2. Savoir ou mettre chaque morceau de code : par exemple, la validation va dans le modele, mais le choix du code 422 va dans le controleur | 1. Migrer une route a la fois : pendant la migration, le routeur acceptait les anciennes fonctions et les nouveaux controleurs (`is_string($action)`). 2. Se poser la question : regle de gestion (modele), affichage (vue), ou requete et reponse HTTP (controleur) ? |
-| | 4 | | | |
+| 21:00 | 4 | script `tests/modeles.php` avec une base temporaire et la fonction `verifier()`, 14 verifications sur `Equipement` et `Pret` (`valider()`, `enregistrer()`, `rendre()`), base temporaire supprimee a la fin, code de sortie non nul en cas d'echec, `DB_FILE` defini dans `config/config.php` seulement s'il n'existe pas deja | Aucune | |
 | | 5 | | | |
 | | 6 | | | |
 
@@ -65,7 +65,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 **Partie 4 : quelles parties de l'application restent impossibles à tester ainsi, et pourquoi ?**
 
-> Réponse :
+> Réponse : Les controleurs, le routeur (index.php) et l'affichage reel des vues restent impossibles a tester ainsi. Les controleurs lisent la requete avec Request, qui utilise $_GET et $_POST, affichent la page au lieu de retourner un resultat, et rediriger() appelle exit, ce qui arrete aussi le script de test. Le routeur, lui, depend du serveur web et de l'URL.
 
 **Partie 5 : combien de fichiers la règle des 14 jours a-t-elle demandé de modifier, et lesquels ? Comment se compare l'effort avec celui de la séance 2 ?**
 
@@ -77,7 +77,7 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| Nombre de vérifications écrites et nombre réussies | | |
+| Nombre de vérifications écrites et nombre réussies | 14 ecrites, 14 reussies | Oui |
 | `grep -rn "Database" app/Controllers app/Views` | | |
 | `grep -rnE "echo|<html|<div" app/Models` | | |
 | `grep -rnE "\$_GET|\$_POST" app/Models app/Views` | | |
