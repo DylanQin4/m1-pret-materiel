@@ -1,0 +1,12 @@
+{
+    "name": "etu/pret-materiel",
+    "authors": [
+        {
+            "name": "Dylan Qin",
+            "email": "dylanqin4@gmail.com"
+        }
+    ],
+    "require": {
+        "flightphp/core": "^3.19"
+    }
+}
