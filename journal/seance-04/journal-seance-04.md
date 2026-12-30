@@ -5,7 +5,7 @@
 | **Numéro ETU** | ETU001792 |
 | **Nom et prénom** | QIN Dylan |
 | **Date** | 29/12/2026 |
-| **Durée réelle** | h |
+| **Durée réelle** | 6h |
 | **Dépôt public** | https://github.com/DylanQin4/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-04/journal-seance-04.md` |
 | **Dernier commit** |  |
