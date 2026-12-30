@@ -43,10 +43,24 @@ class EquipementController
 
     public function api(): void
     {
-        $q = $this->parametre('q');
-        $recherche = is_string($q) ? trim($q) : '';
+        $this->json(Equipement::tous($this->parametre('q')));
+    }
 
-        Flight::json(Equipement::tous($recherche), 200, true, 'utf-8', JSON_UNESCAPED_UNICODE);
+    public function apiDetail(string $id): void
+    {
+        $equipement = ctype_digit($id) ? Equipement::trouver((int) $id) : false;
+
+        if ($equipement === false) {
+            $this->json(['erreur' => "L'équipement n'existe pas."], 404);
+            return;
+        }
+
+        $this->json($equipement);
+    }
+
+    private function json(array $donnees, int $code = 200): void
+    {
+        Flight::json($donnees, $code, true, 'utf-8', JSON_UNESCAPED_UNICODE);
     }
 
     private function parametre(string $cle): string

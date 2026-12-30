@@ -15,3 +15,4 @@ Flight::route('POST /prets/@id:[0-9]+/retour', [PretController::class, 'retour']
 
 // API
 Flight::route('GET /api/equipements', [EquipementController::class, 'api']);
+Flight::route('GET /api/equipements/@id', [EquipementController::class, 'apiDetail']);

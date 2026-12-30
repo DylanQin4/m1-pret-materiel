@@ -8,7 +8,7 @@
 | **Durée réelle** | 6h |
 | **Dépôt public** | https://github.com/DylanQin4/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-05/journal-seance-05.md` |
-| **Dernier commit** |  |
+| **Dernier commit** | feat(part6): add equipment detail API |
 | **Système et version de PHP** | Linux et 8.5 |
 
 ---
@@ -41,7 +41,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | 18:00 | 3 | `afficher()` avec deux `Flight::render()` (la vue dans la variable `contenu`, puis `layout`), `erreur()` avec `Flight::halt()`, pages 404 et 405 avec `Flight::map()` (`notFound` et `methodNotFound`), `Flight::redirect()` apres un pret ou un retour, `parametre()` pour lire `query` sans erreur, `$id` recu en texte puis converti dans `retour()`, `chemin_courant()` avec `Flight::request()->url`, anciennes fonctions `vue()` et `rediriger()` supprimees, 16 tests reussis | Aucune | |
 | 19:15 | 4 | tableau de comparaison entre la seance 4 et Flight (8 fonctions), estimation des lignes supprimees, conclusion sur ce que fait Flight et ce qui reste a ecrire | Aucune | |
 | 20:50 | 5 | lecture de `Route.php`, `Router.php` et `Engine.php` de Flight, recherche de la ligne qui transforme `@id:[0-9]+` en expression reguliere, test de `GET /prets/3/retour` (405) et du code de redirection (303) | Beaucoup de mal a trouver l'endroit du code source ou Flight decide du code 405 | Recherche des mots `methodNotFound` et `405` avec `grep -rn` dans `vendor/flightphp/core/flight/`, puis verification de tous les resultats : c'est `Engine.php`, ligne 702 |
-| | 6 | | | |
+| 22:40 | 6 | defi A : route `GET /api/equipements/@id` et methode `apiDetail()`, reponse 404 en JSON si l'equipement n'existe pas, methode privee `json()` utilisee aussi par `api()`, test des adresses avec `2`, `999` et `abc`, capture | Aucune | |
 
 ### Questions posées par le TP
 
@@ -132,18 +132,6 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée (documentation, test, relecture du code)** : J'ai relu le code de matchUrl() dans vendor/flightphp/core/flight/net/Route.php et j'ai retrouve la ligne qui remplace @id:[0-9]+ par (?P<id>[0-9]+).
 - **Apprentissage (une phrase, avec vos mots)** : J'ai compris que Flight fait la meme chose que mon routeur de la seance 4 avec preg_match, sauf qu'il ecrit l'expression reguliere a ma place a partir de @id:[0-9]+.
 
-### Échange n° 2
-
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
-
-*(Dupliquez le bloc autant de fois que nécessaire.)*
-
 ---
 
 ## 6. Erreurs et corrections
@@ -158,10 +146,10 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-05/captures/`) :
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : A
+- **Démarche suivie** : La route `GET /api/equipements` existait deja depuis la seance 4. J'ai ajoute la route `GET /api/equipements/@id` et la methode `apiDetail()` dans `EquipementController`. J'ai aussi cree une methode privee `json()` qui appelle `Flight::json()` avec `JSON_UNESCAPED_UNICODE`.
+- **Résultat** (captures dans `journal/seance-05/captures/`) : `/api/equipements` renvoie 200 et la liste en JSON. `/api/equipements/2` renvoie 200 et un seul equipement. `/api/equipements/999` et `/api/equipements/abc` renvoient 404 avec un message d'erreur en JSON (cle `erreur`). Capture : `captures/1.png`.
+- **Limites constatées** : Certaines erreurs sont encore en HTML.
 
 ---
 
@@ -169,60 +157,66 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 **1. Apport de Composer à un projet PHP**
 
-> 
+> Composer installe les bibliotheques du projet. Il gere leurs versions. Il charge aussi les classes automatiquement avec `vendor/autoload.php`.
 
 **2. Pourquoi versionner `composer.lock` mais pas `vendor/` ?**
 
-> 
+> `composer.lock` contient les versions exactes. Toute l'equipe installe donc les memes. Le dossier `vendor/` est lourd et on peut le recreer avec `composer install`.
 
 **3. Comment Flight associe-t-il une route à une méthode de contrôleur ?**
 
-> 
+> On declare la route avec `Flight::route()`, en donnant la methode HTTP, l'URL, la classe et la methode du controleur. Quand une requete correspond, Flight cree le controleur et appelle la methode avec les parametres de l'URL.
+>
+> Exemple : `Flight::route('GET /equipements/@id:[0-9]+', [EquipementController::class, 'detail']);`
 
 **4. Un comportement de Flight qui a différé de votre routeur de la séance 4**
 
-> 
+> Flight donne les parametres de l'URL en texte : pour `/equipements/2`, la methode recoit `"2"`. Mon routeur les convertissait en entiers avec `intval`. Avec Flight, c'est donc le controleur qui fait la conversion avec `(int) $id`.
 
 **5. Deux éléments que Flight ne fournit pas et que l'application doit toujours écrire**
 
-> 
+> - La validation des donnees des formulaires.
+> - Les regles metier et les requetes SQL de l'application.
 
 **6. Une raison d'utiliser un micro-framework et une raison de s'en passer**
 
-> 
+> **Pour :** on gagne du temps, car le routage est deja fait.
+>
+> **Contre :** pour un tres petit projet, c'est une dependance de plus a apprendre et a mettre a jour.
+
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : le fonctionnement des routes dans Flight.
+- **Une notion encore floue** : le rendu des vues avec deux Flight::render(). Je sais que le premier garde le HTML dans $contenu et que le deuxieme l'affiche, mais je ne vois pas encore bien comment Flight garde les variables entre les deux appels.
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : `Flight::halt($code, ob_get_clean());` dans app/helpers.php, ligne ... Je sais qu'elle envoie la page d'erreur et arrete le traitement, mais je ne saurais pas bien expliquer le role de ob_get_clean() ici.
+- **Part du travail assistée par l'IA** (estimation en %) : 5%
 - **Résultat de l'installation de Docker (pour la séance 6)** :
   1.
   2.
   3.
-- **Question à poser en début de séance 6** :
+- **Question à poser en début de séance 6** : avec Docker, comment garder la base SQLite quand on supprime ou recree le conteneur ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Utiliser Composer (`require`, `install`, `dump-autoload`) | ☐ | ☐ | ☐ | ☐ |
-| Déclarer des routes avec contraintes | ☐ | ☐ | ☐ | ☐ |
-| Lire et produire une requête et une réponse HTTP avec un framework | ☐ | ☐ | ☐ | ☐ |
-| Lire le code source d'une bibliothèque | ☐ | ☐ | ☐ | ☐ |
-| Comparer code maison et framework | ☐ | ☐ | ☐ | ☐ |
+| Utiliser Composer (`require`, `install`, `dump-autoload`) | ☐ | ☐ | ☐ | ☒ |
+| Déclarer des routes avec contraintes | ☐ | ☐ | ☐ | ☒ |
+| Lire et produire une requête et une réponse HTTP avec un framework | ☐ | ☐ | ☒ | ☐ |
+| Lire le code source d'une bibliothèque | ☐ | ☐ | ☒ | ☐ |
+| Comparer code maison et framework | ☐ | ☐ | ☐ | ☒ |
 
 ---
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `composer install`, `php init.php`, `php tests/modeles.php` et `php -S localhost:8000 -t public` fonctionnent
-- [ ] `composer.json` et `composer.lock` versionnés, `vendor/` ignoré
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-05/` du dépôt public
-- [ ] Captures dans `journal/seance-05/captures/`
-- [ ] Sources placées dans `seance-05/`, commits poussés
-- [ ] Tag `seance-05` créé et poussé
+- [x] `composer install`, `php init.php`, `php tests/modeles.php` et `php -S localhost:8000 -t public` fonctionnent
+- [x] `composer.json` et `composer.lock` versionnés, `vendor/` ignoré
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-05/` du dépôt public
+- [x] Captures dans `journal/seance-05/captures/`
+- [x] Sources placées dans `seance-05/`, commits poussés
+- [x] Tag `seance-05` créé et poussé
