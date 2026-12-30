@@ -10,14 +10,14 @@ class EquipementController
 {
     public function liste(): void
     {
-        $recherche = trim((string) (Flight::request()->query->q ?? ''));
-        $etat = Flight::request()->query->etat ?? '';
+        $recherche = $this->parametre('q');
+        $etat = $this->parametre('etat');
 
         if (!in_array($etat, Equipement::ETATS, true)) {
             $etat = '';
         }
 
-        vue('liste', [
+        afficher('liste', [
             'equipements' => Equipement::tous($recherche, $etat),
             'recherche'   => $recherche,
             'etat'        => $etat,
@@ -35,7 +35,7 @@ class EquipementController
             erreur(404, "L'equipement n'existe pas.");
         }
 
-        vue('detail', [
+        afficher('detail', [
             'equipement' => $equipement,
             'prets'      => Pret::deEquipement($id),
         ], $equipement['reference'] . ' | ' . $equipement['designation']);
@@ -43,9 +43,15 @@ class EquipementController
 
     public function api(): void
     {
-        $q = Flight::request()->query->q ?? '';
+        $q = $this->parametre('q');
         $recherche = is_string($q) ? trim($q) : '';
 
         Flight::json(Equipement::tous($recherche), 200, true, 'utf-8', JSON_UNESCAPED_UNICODE);
+    }
+
+    private function parametre(string $cle): string
+    {
+        $valeur = Flight::request()->query->$cle ?? '';
+        return is_string($valeur) ? trim($valeur) : '';
     }
 }

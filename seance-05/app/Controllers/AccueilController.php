@@ -6,6 +6,6 @@ class AccueilController
 {
     public function index(): void
     {
-        vue('accueil');
+        afficher('accueil');
     }
 }

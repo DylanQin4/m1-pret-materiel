@@ -10,4 +10,12 @@ Flight::set('flight.views.path', RACINE . '/app/Views');
 require RACINE . '/config/routes.php';
 
 Flight::set('flight.log_errors', true);
+
+Flight::map('notFound', function (): void {
+    erreur(404, 'Page introuvable.');
+});
+Flight::map('methodNotFound', function (): void {
+    erreur(405, 'Methode non autorisee pour cette adresse.');
+});
+
 Flight::start();

@@ -39,14 +39,13 @@ class PretController
             return;
         }
 
-        rediriger('/equipements/' . (int) $valeurs['equipement_id']);
+        Flight::redirect(url('/equipements/' . (int) $valeurs['equipement_id']));
     }
 
     public function retour(string $id): void
     {
         try {
-            $id = (int)$id;
-            $equipementId = Pret::rendre($id);
+            $equipementId = Pret::rendre((int) $id);
         } catch (Throwable $exception) {
             error_log($exception->getMessage());
             erreur(500, "Le retour n'a pas pu etre enregistre.");
@@ -56,13 +55,13 @@ class PretController
             erreur(404, "Ce pret n'existe pas.");
         }
 
-        rediriger('/equipements/' . $equipementId);
+        Flight::redirect(url('/equipements/' . $equipementId));
     }
 
     private function afficherFormulaire(array $valeurs, array $erreurs = [], int $code = 200): void
     {
         Flight::response()->status($code);
-        vue('formulaire', [
+        afficher('formulaire', [
             'equipements' => Equipement::disponibles(),
             'valeurs'     => array_merge(array_fill_keys(self::CHAMPS, ''), $valeurs),
             'erreurs'     => $erreurs,

@@ -38,7 +38,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 |---|---|---|---|---|
 | 16:00 | 1 | section `autoload` (PSR-4) dans `composer.json` pour associer `App\` au dossier `app/`, `composer dump-autoload`, `app/autoload.php` supprime et remplace par `vendor/autoload.php` dans `public/index.php`, `init.php` et `tests/modeles.php`, 16 tests reussis | Aucune | |
 | 16:35 | 2 | `Flight::start()` dans `public/index.php`, routes de `config/routes.php` remplacees par `Flight::route()` avec la contrainte `@id:[0-9]+`, parametres lus avec `Flight::request()` (`query` et `data`), controleurs sans heritage qui appellent les fonctions de `helpers.php`, `Router.php`, `Request.php` et `Controller.php` supprimes, test des adresses `/`, `/equipements`, `/equipements/2` et `/equipements/abc` | Aucune | |
-| | 3 | | | |
+| 18:00 | 3 | `afficher()` avec deux `Flight::render()` (la vue dans la variable `contenu`, puis `layout`), `erreur()` avec `Flight::halt()`, pages 404 et 405 avec `Flight::map()` (`notFound` et `methodNotFound`), `Flight::redirect()` apres un pret ou un retour, `parametre()` pour lire `query` sans erreur, `$id` recu en texte puis converti dans `retour()`, `chemin_courant()` avec `Flight::request()->url`, anciennes fonctions `vue()` et `rediriger()` supprimees, 16 tests reussis | Aucune | |
 | | 4 | | | |
 | | 5 | | | |
 | | 6 | | | |
@@ -71,14 +71,14 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| `GET /` | | |
-| `GET /equipements/2` | | |
-| `GET /equipements/abc` | | |
-| `GET /equipements/999` | | |
-| `POST /prets/nouveau` avec des données invalides | | |
-| `POST /prets/nouveau` avec des données valides (code de redirection) | | |
-| `GET /prets/3/retour` (route déclarée en POST seulement) | | |
-| `php tests/modeles.php` | | |
+| `GET /` | 200, page d'accueil avec le menu | Oui |
+| `GET /equipements/2` | 200, fiche de l'equipement 2 | Oui |
+| `GET /equipements/abc` | 404, « Page introuvable. » (`notFound`, car aucune route ne correspond) | Oui |
+| `GET /equipements/999` | 404, « L'equipement n'existe pas. » (`erreur()` appelee par le controleur) | Oui |
+| `POST /prets/nouveau` avec des données invalides | 422, formulaire re-affiche avec les messages d'erreur | Oui |
+| `POST /prets/nouveau` avec des données valides (code de redirection) | 303 vers `/equipements/{id}` | Oui |
+| `GET /prets/3/retour` (route déclarée en POST seulement) | 405 | Oui |
+| `php tests/modeles.php` | 16 reussites, 0 echec | Oui |
 
 ---
 
