@@ -7,7 +7,7 @@
 | **Date** | 30/12/2026 |
 | **Durée réelle** | 5h |
 | **Dépôt public** | https://github.com/DylanQin4/m1-pret-materiel |
-| **Chemin de ce journal** | `journal/seance-04/journal-seance-05.md` |
+| **Chemin de ce journal** | `journal/seance-05/journal-seance-05.md` |
 | **Dernier commit** |  |
 | **Système et version de PHP** | Linux et 8.5 |
 
@@ -36,8 +36,8 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| 16:00 | 1 | section `autoload` (PSR-4) dans `composer.json` pour associer `App\` au dossier `app/`, `composer dump-autoload`, `app/autoload.php` supprime et remplace par `vendor/autoload.php` dans `public/index.php`, `init.php` et `tests/modeles.php`, 16 tests reussis | | |
-| | 2 | | | |
+| 16:00 | 1 | section `autoload` (PSR-4) dans `composer.json` pour associer `App\` au dossier `app/`, `composer dump-autoload`, `app/autoload.php` supprime et remplace par `vendor/autoload.php` dans `public/index.php`, `init.php` et `tests/modeles.php`, 16 tests reussis | Aucune | |
+| 16:35 | 2 | `Flight::start()` dans `public/index.php`, routes de `config/routes.php` remplacees par `Flight::route()` avec la contrainte `@id:[0-9]+`, parametres lus avec `Flight::request()` (`query` et `data`), controleurs sans heritage qui appellent les fonctions de `helpers.php`, `Router.php`, `Request.php` et `Controller.php` supprimes, test des adresses `/`, `/equipements`, `/equipements/2` et `/equipements/abc` | Aucune | |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
@@ -53,7 +53,9 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 **Partie 2 : qui crée l'objet contrôleur : votre code ou Flight ? Que se passe-t-il si une méthode de contrôleur déclare un paramètre `int $id` ? Notez le message d'erreur exact et son explication.**
 
-> Réponse :
+> Réponse : C'est Flight. Dans routes.php, on donne seulement le nom de la classe et de la methode, par exemple [EquipementController::class, 'detail']. Quand la route correspond, Flight fait le new et appelle la methode. avant, c'etait notre fichier Router qui faisait ce travail avec new $classe().
+
+> On obtient une erreur 500, car flight donne les parametres de l'adresse en texte. La solution est de declarer string $id, puis de convertir avec (int) $id.
 
 **Partie 4 : quelle conclusion tirez-vous du tableau de comparaison : fonctions prises en charge par le micro-framework, et éléments restant à votre charge ?**
 
@@ -122,7 +124,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
+| `500 Internal Server Error` (page sans detail) | Flight attrape les erreurs, et `flight.log_errors` est a `false` par defaut : le vrai message n'est affiche nulle part | Ajout de `Flight::set('flight.log_errors', true);` dans `public/index.php` : le message s'affiche dans le terminal du serveur | Activer `flight.log_errors` des le debut du projet |
 
 ---
 

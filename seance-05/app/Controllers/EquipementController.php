@@ -2,22 +2,22 @@
 
 namespace App\Controllers;
 
-use App\Core\Controller;
 use App\Models\Equipement;
 use App\Models\Pret;
+use Flight;
 
-class EquipementController extends Controller
+class EquipementController
 {
     public function liste(): void
     {
-        $recherche = $this->requete->get('q');
-        $etat = $this->requete->get('etat');
+        $recherche = trim((string) (Flight::request()->query->q ?? ''));
+        $etat = Flight::request()->query->etat ?? '';
 
         if (!in_array($etat, Equipement::ETATS, true)) {
             $etat = '';
         }
 
-        $this->vue('liste', [
+        vue('liste', [
             'equipements' => Equipement::tous($recherche, $etat),
             'recherche'   => $recherche,
             'etat'        => $etat,
@@ -26,15 +26,16 @@ class EquipementController extends Controller
         ], 'Équipements | ' . NOM_APPLICATION);
     }
 
-    public function detail(int $id): void
+    public function detail(string $id): void
     {
+        $id = (int)$id;
         $equipement = Equipement::trouver($id);
 
         if ($equipement === false) {
-            $this->erreur(404, "L'equipement n'existe pas.");
+            erreur(404, "L'equipement n'existe pas.");
         }
 
-        $this->vue('detail', [
+        vue('detail', [
             'equipement' => $equipement,
             'prets'      => Pret::deEquipement($id),
         ], $equipement['reference'] . ' | ' . $equipement['designation']);
@@ -42,6 +43,9 @@ class EquipementController extends Controller
 
     public function api(): void
     {
-        $this->json(Equipement::tous($this->requete->get('q')));
+        $q = Flight::request()->query->q ?? '';
+        $recherche = is_string($q) ? trim($q) : '';
+
+        Flight::json(Equipement::tous($recherche), 200, true, 'utf-8', JSON_UNESCAPED_UNICODE);
     }
 }
