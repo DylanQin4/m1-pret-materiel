@@ -39,7 +39,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | 16:00 | 1 | section `autoload` (PSR-4) dans `composer.json` pour associer `App\` au dossier `app/`, `composer dump-autoload`, `app/autoload.php` supprime et remplace par `vendor/autoload.php` dans `public/index.php`, `init.php` et `tests/modeles.php`, 16 tests reussis | Aucune | |
 | 16:35 | 2 | `Flight::start()` dans `public/index.php`, routes de `config/routes.php` remplacees par `Flight::route()` avec la contrainte `@id:[0-9]+`, parametres lus avec `Flight::request()` (`query` et `data`), controleurs sans heritage qui appellent les fonctions de `helpers.php`, `Router.php`, `Request.php` et `Controller.php` supprimes, test des adresses `/`, `/equipements`, `/equipements/2` et `/equipements/abc` | Aucune | |
 | 18:00 | 3 | `afficher()` avec deux `Flight::render()` (la vue dans la variable `contenu`, puis `layout`), `erreur()` avec `Flight::halt()`, pages 404 et 405 avec `Flight::map()` (`notFound` et `methodNotFound`), `Flight::redirect()` apres un pret ou un retour, `parametre()` pour lire `query` sans erreur, `$id` recu en texte puis converti dans `retour()`, `chemin_courant()` avec `Flight::request()->url`, anciennes fonctions `vue()` et `rediriger()` supprimees, 16 tests reussis | Aucune | |
-| | 4 | | | |
+| 19:15 | 4 | tableau de comparaison entre la seance 4 et Flight (8 fonctions), estimation des lignes supprimees, conclusion sur ce que fait Flight et ce qui reste a ecrire | | |
 | | 5 | | | |
 | | 6 | | | |
 
@@ -79,6 +79,25 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | `POST /prets/nouveau` avec des données valides (code de redirection) | 303 vers `/equipements/{id}` | Oui |
 | `GET /prets/3/retour` (route déclarée en POST seulement) | 405 | Oui |
 | `php tests/modeles.php` | 16 reussites, 0 echec | Oui |
+
+---
+
+## Partie 4
+
+| Fonction | Séance 4 (code écrit par vous) | Séance 5 (Flight) | Lignes de code supprimées (estimation) |
+|---|---|---|---|
+| Lecture de la méthode et du chemin | `Request::methode()` et `Request::chemin()` | Flight les lit lui-meme ; `Flight::request()->url` pour le menu | ~10 |
+| Correspondance des routes | Boucle `foreach` avec `preg_match` dans `Router` | `Flight::route('GET /equipements', ...)` | ~30 |
+| Paramètres d'URL | `(\d+)`, puis `array_shift` et `intval` dans le `Router` | `@id:[0-9]+` ; la methode recoit une chaine et la convertit | ~5 |
+| Lecture de GET et POST | `Request::get()` et `Request::post()` | `Flight::request()->query` et `->data` | ~15 |
+| Rendu des vues | `vue()` avec `extract`, `ob_start` et `ob_get_clean` | `afficher()` avec deux `Flight::render()` | ~10 |
+| Réponses 404 et 405 | `$cheminConnu` dans le `Router`, puis `erreur()` | `Flight::map()` avec `notFound` et `methodNotFound`, puis `erreur()` | ~5 |
+| Redirection | `rediriger()` avec `header()` et `exit` | `Flight::redirect()` | ~10 |
+| Chargement des classes | `app/autoload.php` avec `spl_autoload_register` | `vendor/autoload.php`, genere par Composer (pas par Flight) | ~10 |
+
+> Conclusion: Flight s'occupe de la partie technique : lire la requete, trouver la bonne route, creer le controleur, afficher les vues et faire les redirections. Composer charge les classes automatiquement. J'ai donc pu supprimer environ 85 lignes de code.
+>
+> Il me reste a ecrire ce qui est propre a mon application : les modeles avec le SQL, la validation du formulaire, les pages HTML et les regles.
 
 ---
 
