@@ -5,7 +5,7 @@
 | **Numéro ETU** | ETU001792 |
 | **Nom et prénom** | QIN Dylan |
 | **Date** | 30/12/2026 |
-| **Durée réelle** | 5h |
+| **Durée réelle** | 6h |
 | **Dépôt public** | https://github.com/DylanQin4/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-05/journal-seance-05.md` |
 | **Dernier commit** |  |
@@ -39,8 +39,8 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | 16:00 | 1 | section `autoload` (PSR-4) dans `composer.json` pour associer `App\` au dossier `app/`, `composer dump-autoload`, `app/autoload.php` supprime et remplace par `vendor/autoload.php` dans `public/index.php`, `init.php` et `tests/modeles.php`, 16 tests reussis | Aucune | |
 | 16:35 | 2 | `Flight::start()` dans `public/index.php`, routes de `config/routes.php` remplacees par `Flight::route()` avec la contrainte `@id:[0-9]+`, parametres lus avec `Flight::request()` (`query` et `data`), controleurs sans heritage qui appellent les fonctions de `helpers.php`, `Router.php`, `Request.php` et `Controller.php` supprimes, test des adresses `/`, `/equipements`, `/equipements/2` et `/equipements/abc` | Aucune | |
 | 18:00 | 3 | `afficher()` avec deux `Flight::render()` (la vue dans la variable `contenu`, puis `layout`), `erreur()` avec `Flight::halt()`, pages 404 et 405 avec `Flight::map()` (`notFound` et `methodNotFound`), `Flight::redirect()` apres un pret ou un retour, `parametre()` pour lire `query` sans erreur, `$id` recu en texte puis converti dans `retour()`, `chemin_courant()` avec `Flight::request()->url`, anciennes fonctions `vue()` et `rediriger()` supprimees, 16 tests reussis | Aucune | |
-| 19:15 | 4 | tableau de comparaison entre la seance 4 et Flight (8 fonctions), estimation des lignes supprimees, conclusion sur ce que fait Flight et ce qui reste a ecrire | | |
-| | 5 | | | |
+| 19:15 | 4 | tableau de comparaison entre la seance 4 et Flight (8 fonctions), estimation des lignes supprimees, conclusion sur ce que fait Flight et ce qui reste a ecrire | Aucune | |
+| 20:50 | 5 | lecture de `Route.php`, `Router.php` et `Engine.php` de Flight, recherche de la ligne qui transforme `@id:[0-9]+` en expression reguliere, test de `GET /prets/3/retour` (405) et du code de redirection (303) | Beaucoup de mal a trouver l'endroit du code source ou Flight decide du code 405 | Recherche des mots `methodNotFound` et `405` avec `grep -rn` dans `vendor/flightphp/core/flight/`, puis verification de tous les resultats : c'est `Engine.php`, ligne 702 |
 | | 6 | | | |
 
 ### Questions posées par le TP
@@ -59,11 +59,20 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 **Partie 4 : quelle conclusion tirez-vous du tableau de comparaison : fonctions prises en charge par le micro-framework, et éléments restant à votre charge ?**
 
-> Réponse :
+> Réponse : > Flight s'occupe de la partie technique : les routes, la lecture de la requete, l'affichage des vues, les erreurs et les redirections.
+>
+> Il me reste a ecrire les modeles, la validation, les gabarits HTML et les regles de gestion, comme la limite de 14 jours.
+>
+> Flight remplace donc le code technique, mais pas la logique de l'application : mes modeles n'ont pas change.
 
 **Partie 5 : quelle différence de comportement avec votre routeur de la séance 4 ? Qu'apporte la lecture du code source par rapport à la documentation ?**
 
-> Réponse :
+> Réponse : Pour les adresses de l'application, le resultat est le meme : 404 si l'adresse n'existe pas, 405 si la methode n'est pas la bonne. Mais il y a des differences :
+>
+> * Parametres : mon routeur convertissait l'id en entier avec intval. Flight le donne en texte, donc c'est le controleur qui le convertit.
+> * Majuscules : Flight les ignore par defaut, donc /EQUIPEMENTS marche. Avec mon routeur, c'etait une 404.
+
+> Le code source montre ce qui se passe vraiment. En lisant matchUrl(), j'ai compris pourquoi les parametres sont en texte et pourquoi les majuscules sont ignorees. Le code correspond toujours a la version installee, alors que la documentation peut etre incomplete ou parler d'une autre version. Par contre, il est plus long a lire, donc je commence par la documentation et je regarde le code quand un comportement n'est pas clair.
 
 ---
 
@@ -103,9 +112,9 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 ## 4. Expérience de la partie 5 : lire le code de Flight
 
-- **Fichier et ligne où `@id:[0-9]+` devient une expression régulière** :
-- **Code obtenu pour `GET /prets/3/retour` et endroit du code source qui le décide** :
-- **Code de redirection par défaut de Flight, comparé à celui de la séance 4** :
+- **Fichier et ligne où `@id:[0-9]+` devient une expression régulière** : vendor/flightphp/core/flight/net/Route.php  et ligne 156: `return '(?P<' . $matches[1] . '>' . $matches[3] . ')';`
+- **Code obtenu pour `GET /prets/3/retour` et endroit du code source qui le décide** : code: 405, endroit  du code: vendor/flightphp/core/flight/Engine.php:702 `$this->methodNotFound($lastRouteExecuted);`
+- **Code de redirection par défaut de Flight, comparé à celui de la séance 4** : Par defaut, `Flight::redirect()` renvoie le code `303`. Je l'ai observe avec POST /prets/1/retour, qui redirige vers la fiche de l'equipement. Ma fonction `rediriger()` de la seance 4 renvoyait aussi `303`, donc le comportement n'a pas change.
 
 ---
 
@@ -115,13 +124,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : Partie 5 / niveau 2
+- **Essai seul avant le prompt (durée, résultat)** : 10min
+- **Prompt envoyé** : Explique-moi en detail la fonction `public function matchUrl(string $url, bool $caseSensitive = false): bool` de Flight.
+- **Réponse retenue (résumé)** : `matchUrl()` verifie si l'adresse demandee correspond au motif de la route. Si le motif est `*` ou exactement la meme adresse, elle renvoie `true` tout de suite. Sinon, elle transforme le motif en expression reguliere : `@id:[0-9]+` devient `(?P<id>[0-9]+)`. Elle compare ensuite l'adresse avec `preg_match`. Si ca correspond, elle range les valeurs dans `$this->params` (en texte, par exemple `id` = `"2"`) et renvoie `true`, sinon elle renvoie `false`.
+- **Réponse rejetée ou modifiée, avec la raison** : Aucune
+- **Vérification effectuée (documentation, test, relecture du code)** : J'ai relu le code de matchUrl() dans vendor/flightphp/core/flight/net/Route.php et j'ai retrouve la ligne qui remplace @id:[0-9]+ par (?P<id>[0-9]+).
+- **Apprentissage (une phrase, avec vos mots)** : J'ai compris que Flight fait la meme chose que mon routeur de la seance 4 avec preg_match, sauf qu'il ecrit l'expression reguliere a ma place a partir de @id:[0-9]+.
 
 ### Échange n° 2
 
