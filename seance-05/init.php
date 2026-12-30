@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/config/config.php';
-require_once RACINE . '/app/autoload.php';
+require_once __DIR__ . '/vendor/autoload.php';
 
 if (!is_dir(dirname(DB_FILE))) {
     mkdir(dirname(DB_FILE), 0777, true);

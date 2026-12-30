@@ -7,7 +7,7 @@
 | **Date** | 30/12/2026 |
 | **Durée réelle** | 5h |
 | **Dépôt public** | https://github.com/DylanQin4/m1-pret-materiel |
-| **Chemin de ce journal** | `journal/seance-04/journal-seance-04.md` |
+| **Chemin de ce journal** | `journal/seance-04/journal-seance-05.md` |
 | **Dernier commit** |  |
 | **Système et version de PHP** | Linux et 8.5 |
 
@@ -19,11 +19,11 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Utiliser Composer (`require`, `install`, `dump-autoload`) | ☐ | ☐ | ☐ | ☐ |
-| Déclarer des routes avec contraintes | ☐ | ☐ | ☐ | ☐ |
-| Lire et produire une requête et une réponse HTTP avec un framework | ☐ | ☐ | ☐ | ☐ |
-| Lire le code source d'une bibliothèque | ☐ | ☐ | ☐ | ☐ |
-| Comparer code maison et framework | ☐ | ☐ | ☐ | ☐ |
+| Utiliser Composer (`require`, `install`, `dump-autoload`) | ☐ | ☐ | ☒ | ☐ |
+| Déclarer des routes avec contraintes | ☐ | ☐ | ☒ | ☐ |
+| Lire et produire une requête et une réponse HTTP avec un framework | ☐ | ☐ | ☒ | ☐ |
+| Lire le code source d'une bibliothèque | ☐ | ☒ | ☐ | ☐ |
+| Comparer code maison et framework | ☐ | ☐ | ☒ | ☐ |
 
 Rappelez les trois éléments de code écrits à la main que vous aviez notés à la fin de la séance 4.
   1. Le chargeur automatique (app/autoload.php) : Composer peut le generer.
@@ -36,7 +36,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| | 1 | | | |
+| 16:00 | 1 | section `autoload` (PSR-4) dans `composer.json` pour associer `App\` au dossier `app/`, `composer dump-autoload`, `app/autoload.php` supprime et remplace par `vendor/autoload.php` dans `public/index.php`, `init.php` et `tests/modeles.php`, 16 tests reussis | | |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
@@ -47,7 +47,9 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 **Partie 1 : que contient `composer.lock` et pourquoi le versionne-t-on ? Quelle différence entre `composer install` et `composer update` ?**
 
-> Réponse :
+> Réponse : `composer.lock` contient la liste exacte de toutes les bibliotheques installees, avec leur version precise. On le met dans Git pour eviter que le projet pourrait marcher chez moi et pas chez quelqu'un d'autre.
+
+> `composer install` installe les versions exactes ecrites dans composer.lock. On l'utilise quand on recupere le projet ou quand on le met sur un serveur. `composer update` cherche les versions les plus recentes autorisees par composer.json, les installe, puis modifie composer.lock.
 
 **Partie 2 : qui crée l'objet contrôleur : votre code ou Flight ? Que se passe-t-il si une méthode de contrôleur déclare un paramètre `int $id` ? Notez le message d'erreur exact et son explication.**
 

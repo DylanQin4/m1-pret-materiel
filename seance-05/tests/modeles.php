@@ -6,7 +6,7 @@ use App\Models\Pret;
 define('DB_FILE', sys_get_temp_dir() . '/' . uniqid() . '.sqlite');
 
 require_once __DIR__ . '/../config/config.php';
-require_once RACINE . '/app/autoload.php';
+require_once __DIR__ . '/../vendor/autoload.php';
 
 $pdo = App\Core\Database::connexion();
 $pdo->exec(file_get_contents(RACINE . '/schema.sql'));
